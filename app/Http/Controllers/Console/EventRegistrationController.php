@@ -6,12 +6,14 @@ use App\Domain\Events\Enums\RegistrationStatus;
 use App\Domain\Events\Models\Event;
 use App\Domain\Events\Models\EventCategory;
 use App\Domain\Events\Models\EventRegistration;
+use App\Domain\Events\Services\GuestRegistrationService;
 use App\Domain\Events\Services\RegistrationService;
 use App\Domain\Teams\Models\Team;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Console\AddEventTeamRequest;
 use App\Http\Requests\Console\ApproveRegistrationRequest;
 use App\Http\Requests\Console\RejectRegistrationRequest;
+use App\Http\Requests\Console\UpdateGuestEntryRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -56,6 +58,13 @@ class EventRegistrationController extends Controller
         $this->registrations->reject($registration, $request->validated('reason'), $request->user());
 
         return $this->done('rejected');
+    }
+
+    public function update(UpdateGuestEntryRequest $request, EventRegistration $registration, GuestRegistrationService $guests): RedirectResponse
+    {
+        $guests->update($registration, $request->validated(), $request->user());
+
+        return $this->done('entry_updated');
     }
 
     public function waitlist(Request $request, EventRegistration $registration): RedirectResponse

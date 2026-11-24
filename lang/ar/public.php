@@ -28,6 +28,7 @@ return [
         'contact_email' => 'البريد الإلكتروني',
         'contact_phone' => 'رقم الهاتف',
         'robot_name' => 'اسم الروبوت',
+        'logo' => 'شعار الفريق',
         'members' => 'الأعضاء',
         'member_name' => 'اسم العضو',
         'member_birthdate' => 'تاريخ ميلاد العضو',

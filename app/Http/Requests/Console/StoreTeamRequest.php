@@ -4,6 +4,7 @@ namespace App\Http\Requests\Console;
 
 use App\Domain\Organisation\Services\DepartmentAccess;
 use App\Domain\Teams\Models\Team;
+use App\Http\Requests\Workspace\TeamLogoRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,7 @@ class StoreTeamRequest extends FormRequest
             'department_id' => $this->departmentRules(),
             'location' => ['nullable', 'string', 'max:120'],
             'captain_email' => ['nullable', 'email:rfc', 'max:190'],
+            'logo' => ['nullable', ...TeamLogoRequest::FILE_RULES],
         ];
     }
 

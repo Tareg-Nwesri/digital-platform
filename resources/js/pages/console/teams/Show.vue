@@ -5,6 +5,7 @@ import { Form, Head, router, setLayoutProps } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, reactive, ref, watch } from 'vue';
 import TeamStatusBadge from '@/components/app/TeamStatusBadge.vue';
+import LogoField from '@/components/forms/LogoField.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
@@ -16,10 +17,12 @@ import { dashboard } from '@/routes/console';
 import {
     features as featuresRoute,
     index,
+    logo as logoRoute,
     status as statusRoute,
     tier as tierRoute,
     update,
 } from '@/routes/console/teams';
+import { destroy as destroyLogo } from '@/routes/console/teams/logo';
 
 type Option = { id: number; slug: string; name: string };
 
@@ -36,6 +39,7 @@ const props = defineProps<{
         id: number;
         slug: string;
         name: string;
+        logo: string | null;
         status: string;
         statusReason: string | null;
         location: string | null;
@@ -582,8 +586,17 @@ function featureError(name: string): string | undefined {
         <!-- Settings -->
         <section
             v-if="tab === 'settings'"
-            class="max-w-xl rounded-xl border bg-card p-5"
+            class="grid max-w-xl gap-6 rounded-xl border bg-card p-5"
         >
+            <div class="grid gap-2" data-test="team-logo">
+                <span class="text-sm font-medium">{{ $t('Logo') }}</span>
+                <LogoField
+                    :logo="team.logo"
+                    :upload-url="logoRoute(team.slug).url"
+                    :remove-url="destroyLogo(team.slug).url"
+                    :can-edit="can.update"
+                />
+            </div>
             <Form
                 v-bind="update.form(team.slug)"
                 v-slot="{ errors, processing }"

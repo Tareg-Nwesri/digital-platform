@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import ImageUpload from '@/components/forms/ImageUpload.vue';
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
@@ -286,6 +287,16 @@ const columns: ListColumn<TeamRow>[] = [
                                     maxlength="120"
                                 />
                                 <InputError :message="errors.location" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="team-logo">{{
+                                    $t('Logo (optional)')
+                                }}</Label>
+                                <ImageUpload
+                                    id="team-logo"
+                                    name="logo"
+                                    :error="errors.logo"
+                                />
                             </div>
                             <div class="grid gap-2">
                                 <Label for="team-captain">{{

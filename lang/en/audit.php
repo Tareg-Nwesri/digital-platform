@@ -66,6 +66,7 @@ return [
         'member-role_changed' => 'Member role changed',
         'registration-applied' => 'Registration submitted',
         'registration-approved' => 'Registration approved',
+        'registration-edited' => 'Registration details edited',
         'registration-invited' => 'Team invited to register',
         'registration-promoted' => 'Registration moved off the waitlist',
         'registration-public' => 'Registration from the public site',

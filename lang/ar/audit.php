@@ -65,6 +65,7 @@ return [
         'member-role_changed' => 'تغيّر دور عضو',
         'registration-applied' => 'أُرسل طلب تسجيل',
         'registration-approved' => 'اعتُمد تسجيل',
+        'registration-edited' => 'عُدّلت بيانات تسجيل',
         'registration-invited' => 'دُعي فريق إلى التسجيل',
         'registration-promoted' => 'نُقل تسجيل من قائمة الانتظار',
         'registration-public' => 'تسجيل من الموقع العام',

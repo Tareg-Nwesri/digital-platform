@@ -28,6 +28,7 @@ return [
         'contact_email' => 'contact email',
         'contact_phone' => 'contact phone',
         'robot_name' => 'robot name',
+        'logo' => 'team logo',
         'members' => 'members',
         'member_name' => 'member name',
         'member_birthdate' => 'member birthdate',

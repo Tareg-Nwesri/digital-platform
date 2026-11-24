@@ -60,6 +60,7 @@ return [
         'approved' => 'The entry was approved.',
         'rejected' => 'The entry was rejected.',
         'withdrawn' => 'The entry was withdrawn.',
+        'entry_updated' => 'The entry was updated.',
         'promoted' => ':team moved up from the waitlist.',
         'nothing_to_promote' => 'No waitlisted entry can be approved right now.',
         'results_saved' => 'Results saved.',
@@ -79,5 +80,8 @@ return [
         'results_not_finished' => 'Results can be recorded once the event has finished.',
         'result_not_approved' => 'Results can only be recorded for approved entries of this event.',
         'delete_not_draft' => 'Only draft events can be deleted.',
+        'entry_not_editable' => 'Only open entries from the public registration form can be edited.',
+        'category_locked' => 'The category can only be changed before the entry is approved.',
+        'contact_email_taken' => 'Another account already uses this email address.',
     ],
 ];

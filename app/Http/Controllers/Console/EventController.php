@@ -10,6 +10,7 @@ use App\Domain\Events\Models\Event;
 use App\Domain\Events\Models\EventCategory;
 use App\Domain\Events\Models\EventRegistration;
 use App\Domain\Events\Services\EventService;
+use App\Domain\Events\Services\GuestRegistrationService;
 use App\Domain\Organisation\Models\Department;
 use App\Domain\Organisation\Services\DepartmentAccess;
 use App\Domain\Teams\Enums\TeamStatus;
@@ -224,6 +225,43 @@ class EventController extends Controller
     }
 
     /**
+     * What the organisers' edit form starts from, for open guest entries.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function editable(EventRegistration $registration): ?array
+    {
+        if ($registration->source !== RegistrationSource::Public || ! in_array($registration->status, RegistrationStatus::active(), true)) {
+            return null;
+        }
+
+        $captain = app(TeamMemberService::class)->captain($registration->team);
+
+        return [
+            'teamName' => $registration->team->name,
+            'city' => $registration->team->location,
+            'logo' => $registration->team->logoUrl(),
+            'robotName' => $registration->robots->first()?->name,
+            'categoryLocked' => ! in_array($registration->status, [RegistrationStatus::Pending, RegistrationStatus::Waitlisted], true),
+            'contact' => [
+                'name' => $captain?->name_en,
+                'email' => $captain?->email,
+                'phone' => $captain?->phone,
+                'editable' => $captain !== null && app(GuestRegistrationService::class)->contactEditable($captain),
+            ],
+            'members' => $registration->members->sortBy('id')
+                ->map(fn (User $member): array => [
+                    'id' => $member->getKey(),
+                    'name' => $member->name_en,
+                    'birthdate' => $member->birthdate?->toDateString(),
+                    'editable' => ! $member->can_login,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     private function registrations(Event $event): array
@@ -231,7 +269,7 @@ class EventController extends Controller
         $order = array_flip(array_column(RegistrationStatus::cases(), 'value'));
 
         return $event->registrations()
-            ->with(['team', 'category', 'members', 'result', 'reviewer', 'robots'])
+            ->with(['team.media', 'category', 'members', 'result', 'reviewer', 'robots'])
             ->get()
             ->sortBy(fn (EventRegistration $registration): string => sprintf('%02d %05d %s', $order[$registration->status->value], $registration->waitlist_position ?? 0, $registration->team->name))
             ->map(fn (EventRegistration $registration): array => [
@@ -241,6 +279,7 @@ class EventController extends Controller
                 'team' => ['id' => $registration->team->getKey(), 'name' => $registration->team->name, 'slug' => $registration->team->slug],
                 'city' => $registration->team->location,
                 'contact' => $this->contact($registration),
+                'edit' => $this->editable($registration),
                 'robots' => $registration->robots->pluck('name')->all(),
                 'category' => ['id' => $registration->category->getKey(), 'name' => $registration->category->localized('name')],
                 'members' => $registration->members_snapshot

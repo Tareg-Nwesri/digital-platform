@@ -18,7 +18,9 @@ use App\Domain\Teams\Services\TeamService;
 use App\Models\User;
 use Database\Seeders\PermissionCatalogueSeeder;
 use Database\Seeders\TierSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -193,6 +195,22 @@ describe('creating a team', function () {
             ->assertForbidden();
     });
 
+    it('stores the logo given with a new team', function () {
+        Storage::fake('public');
+
+        $this->actingAs($this->superAdmin)
+            ->post(route('console.teams.store'), [
+                'name' => 'Desert Bots',
+                'tier_id' => $this->starter->getKey(),
+                'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $logo = Team::query()->where('slug', 'desert-bots')->firstOrFail()->getMedia('logo');
+        expect($logo)->toHaveCount(1)
+            ->and($logo->first()->hasGeneratedConversion('thumb'))->toBeTrue();
+    });
+
     it('validates the team fields', function (array $input, string $field) {
         $this->actingAs($this->superAdmin)
             ->post(route('console.teams.store'), [...['name' => 'Rookies', 'tier_id' => $this->starter->getKey()], ...$input])
@@ -203,6 +221,8 @@ describe('creating a team', function () {
         'taken slug' => [['slug' => 'falcons'], 'slug'],
         'unknown tier' => [['tier_id' => 999], 'tier_id'],
         'bad captain email' => [['captain_email' => 'not-an-email'], 'captain_email'],
+        'svg logo' => [['logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')], 'logo'],
+        'tiny logo' => [['logo' => UploadedFile::fake()->image('logo.png', 32, 32)], 'logo'],
     ]);
 });
 
@@ -250,6 +270,36 @@ describe('editing a team', function () {
         $this->actingAs($this->viewer)
             ->patch(route('console.teams.update', 'falcons'), ['name' => 'Nope'])
             ->assertForbidden();
+    });
+
+    it('lets an editor upload, replace and remove the logo', function () {
+        Storage::fake('public');
+
+        $this->actingAs($this->editor)
+            ->post(route('console.teams.logo', 'falcons'), ['logo' => UploadedFile::fake()->image('logo.png', 400, 400)])
+            ->assertRedirect();
+        $this->actingAs($this->editor)
+            ->post(route('console.teams.logo', 'falcons'), ['logo' => UploadedFile::fake()->image('new.jpg', 300, 300)])
+            ->assertRedirect();
+
+        $logo = $this->falcons->fresh()->getMedia('logo');
+        expect($logo)->toHaveCount(1)->and($logo->first()->file_name)->toBe('new.jpg');
+
+        $this->actingAs($this->editor)
+            ->get(route('console.teams.show', 'falcons'))
+            ->assertInertia(fn (Assert $page) => $page->whereType('team.logo', 'string'));
+
+        $this->actingAs($this->editor)->delete(route('console.teams.logo.destroy', 'falcons'))->assertRedirect();
+        expect($this->falcons->fresh()->getMedia('logo'))->toBeEmpty();
+    });
+
+    it('keeps the logo closed to people who cannot edit the team', function () {
+        Storage::fake('public');
+
+        $this->actingAs($this->viewer)
+            ->post(route('console.teams.logo', 'falcons'), ['logo' => UploadedFile::fake()->image('logo.png', 400, 400)])
+            ->assertForbidden();
+        $this->actingAs($this->viewer)->delete(route('console.teams.logo.destroy', 'falcons'))->assertForbidden();
     });
 
     it('lets an editor change the tier, which changes the effective features', function () {

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Public;
 
 use App\Domain\Events\Models\Event;
 use App\Domain\Events\Models\EventCategory;
+use App\Http\Requests\Workspace\TeamLogoRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,6 +40,7 @@ class RegisterTeamRequest extends FormRequest
             'contact_email' => ['required', 'string', 'email', 'max:190'],
             'contact_phone' => ['required', 'string', 'max:32', 'regex:/^[0-9+\-\s()]{6,32}$/'],
             'robot_name' => ['nullable', 'string', 'max:120'],
+            'logo' => ['nullable', ...TeamLogoRequest::FILE_RULES],
             'members' => ['required', 'array', 'min:'.($category->members_min ?? 1), 'max:'.($category->members_max ?? 10)],
             'members.*.name' => ['required', 'string', 'max:120'],
             'members.*.birthdate' => ['required', 'date', 'before:today', 'after:1900-01-01'],
@@ -58,6 +60,7 @@ class RegisterTeamRequest extends FormRequest
             'contact_email' => __('public.register.contact_email'),
             'contact_phone' => __('public.register.contact_phone'),
             'robot_name' => __('public.register.robot_name'),
+            'logo' => __('public.register.logo'),
             'members' => __('public.register.members'),
             'members.*.name' => __('public.register.member_name'),
             'members.*.birthdate' => __('public.register.member_birthdate'),

@@ -366,7 +366,12 @@ function removeInvitation(teamId: number): void {
                 :event-slug="event.slug"
                 :registrations="registrations"
                 :categories="
-                    categories.map((c) => ({ id: c.id, name: c.name }))
+                    categories.map((c) => ({
+                        id: c.id,
+                        name: c.name,
+                        membersMin: c.membersMin,
+                        membersMax: c.membersMax,
+                    }))
                 "
                 :teams="teamOptions"
                 :team-members="teamMembers"

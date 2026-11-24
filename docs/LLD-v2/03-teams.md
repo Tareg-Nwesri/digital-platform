@@ -177,6 +177,7 @@ public function leave(Team $t, User $u): void;
 | POST | `/teams` | `.store` | CreateTeam + optional captain invite (`captain_email`) |
 | GET | `/teams/{team:slug}` | `.show` | tabs: Overview, Members, Projects, Robots, Registrations, Features, Finance, Activity |
 | PATCH | `/teams/{team}` | `.update` | profile, department |
+| POST/DELETE | `/teams/{team}/logo` | `.logo`, `.logo.destroy` | replace or remove the logo (`update` ability) |
 | PATCH | `/teams/{team}/status` | `.status` | ChangeTeamStatus |
 | PATCH | `/teams/{team}/tier` | `.tier` | AssignTier |
 | PUT | `/teams/{team}/features` | `.features` | sync overrides `{feature: value or null}` |
@@ -199,7 +200,7 @@ public function leave(Team $t, User $u): void;
 
 | Request | Rules |
 | --- | --- |
-| `StoreTeamRequest` (console) | `name` required max 120; `slug` nullable alpha_dash unique; `tier_id` exists; `department_id` nullable exists; `location` nullable max 120; `captain_email` nullable email |
+| `StoreTeamRequest` (console) | `name` required max 120; `slug` nullable alpha_dash unique; `tier_id` exists; `department_id` nullable exists; `location` nullable max 120; `captain_email` nullable email; `logo` nullable image (jpg, png, webp; max 4 MB; at least 128×128) |
 | `UpdateTeamFeaturesRequest` | `features` array; keys in `TeamFeature::all()`; each value `nullable` plus a type rule (`integer min:1 max:500` for `members.max`, otherwise boolean); null clears the override |
 | `UpdateTeamSettingsRequest` | `description_en/ar` nullable max 3000; `focus_*` nullable max 255; `location` nullable; `official_url` nullable url with protocols http,https; `is_public` boolean; `logo` nullable image max 5120 |
 | `AddOfflineMemberRequest` | `name_en` required; `name_ar` nullable; `birthdate` required date before today; `role` in member,viewer; `photo` nullable image |

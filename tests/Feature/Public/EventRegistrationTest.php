@@ -16,7 +16,9 @@ use App\Domain\Teams\Services\TeamMemberService;
 use App\Models\User;
 use Database\Seeders\PermissionCatalogueSeeder;
 use Database\Seeders\TierSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Honeypot\Honeypot;
 
@@ -110,6 +112,29 @@ it('registers a new pending team with its contact, members and robot', function 
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('public/events/Registered')->where('teamName', 'Desert Foxes'));
 });
+
+it('saves the logo sent with the registration as the team logo', function () {
+    Storage::fake('public');
+
+    $this->post('/en/events/robot-cup/register', guestEntry(['logo' => UploadedFile::fake()->image('foxes.png', 400, 400)]))
+        ->assertRedirect('/en/events/robot-cup/registered');
+
+    $logo = Team::query()->sole()->getMedia('logo');
+    expect($logo)->toHaveCount(1)
+        ->and($logo->first()->file_name)->toBe('foxes.png')
+        ->and($logo->first()->hasGeneratedConversion('thumb'))->toBeTrue();
+});
+
+it('refuses a logo that is not a safe image', function (Closure $file) {
+    Storage::fake('public');
+
+    $this->post('/en/events/robot-cup/register', guestEntry(['logo' => $file()]))->assertSessionHasErrors('logo');
+
+    expect(Team::query()->count())->toBe(0);
+})->with([
+    'svg (can carry scripts)' => [fn () => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')],
+    'pdf' => [fn () => UploadedFile::fake()->create('logo.pdf', 10, 'application/pdf')],
+]);
 
 it('reuses an existing account when the contact email is already known', function () {
     $existing = User::factory()->create(['email' => 'salma@example.com']);

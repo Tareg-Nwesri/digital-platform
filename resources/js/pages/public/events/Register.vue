@@ -2,6 +2,7 @@
 import DatePicker from '@/components/forms/DatePicker.vue';
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import ImageUpload from '@/components/forms/ImageUpload.vue';
 import { Form, Link } from '@inertiajs/vue3';
 import { Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -183,6 +184,19 @@ function removeMember(key: number): void {
                             maxlength="120"
                         />
                         <InputError :message="errors.robot_name" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="team-logo"
+                            >{{ $t('Team logo') }}
+                            <span class="text-muted-foreground">{{
+                                $t('(optional)')
+                            }}</span></Label
+                        >
+                        <ImageUpload
+                            id="team-logo"
+                            name="logo"
+                            :error="errors.logo"
+                        />
                     </div>
                 </section>
 

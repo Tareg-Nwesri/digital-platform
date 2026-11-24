@@ -15,6 +15,7 @@ use App\Domain\Teams\Services\TeamFeatures;
 use App\Domain\Teams\Services\TeamService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Console\StoreTeamRequest;
+use App\Http\Requests\Console\TeamLogoRequest;
 use App\Http\Requests\Console\UpdateTeamRequest;
 use App\Models\User;
 use App\Support\Activity\ActivityLabel;
@@ -86,6 +87,10 @@ class TeamController extends Controller
         $team = DB::transaction(function () use ($teams, $invitations, $data, $user, $approved): Team {
             $team = $teams->create($data, $user, $approved);
 
+            if (isset($data['logo'])) {
+                $team->addMedia($data['logo'])->toMediaCollection('logo');
+            }
+
             if (filled($data['captain_email'] ?? null)) {
                 $invitations->invite($team->workspace, $data['captain_email'], TeamRole::Captain->value, $user);
             }
@@ -110,6 +115,7 @@ class TeamController extends Controller
                 'id' => $team->getKey(),
                 'slug' => $team->slug,
                 'name' => $team->name,
+                'logo' => $team->logoUrl(),
                 'status' => $team->status->value,
                 'statusReason' => $team->status_reason,
                 'location' => $team->location,
@@ -153,6 +159,28 @@ class TeamController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('teams.flash.updated')]);
 
         return to_route('console.teams.show', $team->slug);
+    }
+
+    public function logo(TeamLogoRequest $request, Team $team): RedirectResponse
+    {
+        $team->addMediaFromRequest('logo')->toMediaCollection('logo');
+        activity('teams')->performedOn($team)->causedBy($request->user())->event('team.logo_changed')->log('Team logo changed');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('teams.flash.logo_saved')]);
+
+        return back();
+    }
+
+    public function destroyLogo(Request $request, Team $team): RedirectResponse
+    {
+        $this->authorize('update', $team);
+
+        $team->clearMediaCollection('logo');
+        activity('teams')->performedOn($team)->causedBy($request->user())->event('team.logo_removed')->log('Team logo removed');
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('teams.flash.logo_removed')]);
+
+        return back();
     }
 
     /**

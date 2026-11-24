@@ -125,6 +125,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/', [TeamController::class, 'store'])->name('store');
             Route::get('{team:slug}', [TeamController::class, 'show'])->name('show');
             Route::patch('{team:slug}', [TeamController::class, 'update'])->name('update');
+            Route::post('{team:slug}/logo', [TeamController::class, 'logo'])->name('logo');
+            Route::delete('{team:slug}/logo', [TeamController::class, 'destroyLogo'])->name('logo.destroy');
             Route::patch('{team:slug}/status', TeamStatusController::class)->name('status');
             Route::patch('{team:slug}/tier', TeamTierController::class)->name('tier');
             Route::put('{team:slug}/features', TeamFeatureController::class)->name('features');
@@ -257,6 +259,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('reject', [EventRegistrationController::class, 'reject'])->name('reject');
             Route::post('waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist');
             Route::post('withdraw', [EventRegistrationController::class, 'withdraw'])->name('withdraw');
+            Route::post('details', [EventRegistrationController::class, 'update'])->name('update');
         });
 
         Route::get('departments/{department:slug}/report', [ReportController::class, 'department'])

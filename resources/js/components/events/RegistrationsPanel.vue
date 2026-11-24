@@ -2,10 +2,12 @@
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { ArrowUp, Plus } from '@lucide/vue';
+import { ArrowUp, Pencil, Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import AddTeamDialog from '@/components/events/AddTeamDialog.vue';
+import EditEntryDialog from '@/components/events/EditEntryDialog.vue';
+import type { EntryEdit } from '@/components/events/EditEntryDialog.vue';
 import EventStatusBadge from '@/components/events/EventStatusBadge.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -39,6 +41,7 @@ export type Registration = {
         email: string | null;
         phone: string | null;
     } | null;
+    edit: EntryEdit | null;
     robots: string[];
     category: { id: number; name: string };
     members: {
@@ -57,7 +60,12 @@ export type Registration = {
 const props = defineProps<{
     eventSlug: string;
     registrations: Registration[];
-    categories: { id: number; name: string }[];
+    categories: {
+        id: number;
+        name: string;
+        membersMin?: number;
+        membersMax?: number;
+    }[];
     teams: { id: number; name: string }[];
     teamMembers?: {
         id: number;
@@ -78,6 +86,15 @@ const registrationError = computed(
 const statusFilter = ref<string>('');
 const categoryFilter = ref<number | ''>('');
 const adding = ref(false);
+const editing = ref<Registration | null>(null);
+const editOpen = computed({
+    get: () => editing.value !== null,
+    set: (value: boolean) => {
+        if (!value) {
+            editing.value = null;
+        }
+    },
+});
 
 const counts = computed(() =>
     props.registrations.reduce<Record<string, number>>((all, registration) => {
@@ -374,6 +391,16 @@ const statuses = [
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap justify-end gap-1">
+                                <Button
+                                    v-if="can.edit && registration.edit"
+                                    size="sm"
+                                    variant="ghost"
+                                    :data-test="`edit-${registration.id}`"
+                                    @click="editing = registration"
+                                >
+                                    <Pencil class="size-3.5" />
+                                    {{ $t('Edit') }}
+                                </Button>
                                 <template v-if="canDecide(registration)">
                                     <Button
                                         size="sm"
@@ -433,6 +460,15 @@ const statuses = [
                 </tbody>
             </table>
         </div>
+
+        <EditEntryDialog
+            v-if="editing?.edit"
+            v-model:open="editOpen"
+            :registration-id="editing.id"
+            :category-id="editing.category.id"
+            :entry="editing.edit"
+            :categories="categories"
+        />
 
         <AddTeamDialog
             v-if="can.edit"

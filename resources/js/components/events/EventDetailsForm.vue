@@ -216,7 +216,7 @@ function submit(): void {
             <textarea
                 id="event-description-en"
                 v-model="form.description_en"
-                rows="3"
+                rows="10"
                 dir="ltr"
                 class="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs"
             />
@@ -229,12 +229,19 @@ function submit(): void {
             <textarea
                 id="event-description-ar"
                 v-model="form.description_ar"
-                rows="3"
+                rows="10"
                 dir="rtl"
                 class="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs"
             />
             <InputError :message="form.errors.description_ar" />
         </div>
+        <p class="-mt-2 text-xs text-muted-foreground">
+            {{
+                $t(
+                    'Leave a blank line between sections. A short line on its own becomes a heading; start lines with - for bullets or 1. for numbered steps.',
+                )
+            }}
+        </p>
 
         <div class="flex justify-end">
             <Button

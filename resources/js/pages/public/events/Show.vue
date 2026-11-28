@@ -122,7 +122,7 @@ const registerUrl = computed(() => url(`/events/${props.event.slug}/register`));
                 <article class="prose">
                     <template v-if="event.description">
                         <h2>{{ $t('public_site.event_details') }}</h2>
-                        <div v-html="event.description" />
+                        <div class="event-text" v-html="event.description" />
                     </template>
 
                     <template v-if="event.categories.length">
@@ -160,7 +160,7 @@ const registerUrl = computed(() => url(`/events/${props.event.slug}/register`));
 
                     <template v-if="event.rules">
                         <h2>{{ $t('Rules') }}</h2>
-                        <div v-html="event.rules" />
+                        <div class="event-text" v-html="event.rules" />
                     </template>
 
                     <template v-if="event.results.length">
@@ -220,7 +220,7 @@ const registerUrl = computed(() => url(`/events/${props.event.slug}/register`));
 
                     <template v-if="event.terms">
                         <h2>{{ $t('public_site.event_terms') }}</h2>
-                        <div v-html="event.terms" />
+                        <div class="event-text" v-html="event.terms" />
                     </template>
                 </article>
 

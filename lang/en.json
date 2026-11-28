@@ -383,6 +383,7 @@
     "Latitude": "Latitude",
     "Leave": "Leave",
     "Leave :team? You will need a new invitation to come back.": "Leave :team? You will need a new invitation to come back.",
+    "Leave a blank line between sections. A short line on its own becomes a heading; start lines with - for bullets or 1. for numbered steps.": "Leave a blank line between sections. A short line on its own becomes a heading; start lines with - for bullets or 1. for numbered steps.",
     "Leave empty to use the English name": "Leave empty to use the English name",
     "Leave the team": "Leave the team",
     "Left to place: :amount": "Left to place: :amount",

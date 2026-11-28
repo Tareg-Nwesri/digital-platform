@@ -220,9 +220,9 @@ class EventController extends Controller
             ...$this->summary($event),
             'cover' => $event->coverUrl(),
             'documents' => $event->documentList(fn (Media $media): string => route('public.events.documents', [app()->getLocale(), $event->slug, $media->getKey()])),
-            'description' => RichText::clean((string) $event->localized('description')),
-            'rules' => RichText::clean((string) $event->localized('rules')),
-            'terms' => RichText::clean((string) $event->localized('terms')),
+            'description' => RichText::fromText((string) $event->localized('description')),
+            'rules' => RichText::fromText((string) $event->localized('rules')),
+            'terms' => RichText::fromText((string) $event->localized('terms')),
             'categories' => $event->categories()->orderBy('position')->get()->map(fn (EventCategory $category): array => [
                 'id' => $category->getKey(),
                 'name' => (string) $category->localized('name'),

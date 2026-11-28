@@ -383,6 +383,7 @@
     "Latitude": "خط العرض",
     "Leave": "خروج",
     "Leave :team? You will need a new invitation to come back.": "مغادرة فريق :team؟ ستحتاج دعوة جديدة للعودة.",
+    "Leave a blank line between sections. A short line on its own becomes a heading; start lines with - for bullets or 1. for numbered steps.": "اترك سطرًا فارغًا بين الأقسام. السطر القصير المنفرد يصبح عنوانًا، وابدأ السطر بـ - للنقاط أو 1. للخطوات المرقّمة.",
     "Leave empty to use the English name": "اتركه فارغًا لاستخدام الاسم الإنجليزي",
     "Leave the team": "مغادرة الفريق",
     "Left to place: :amount": "المتبقي للتوزيع: :amount",

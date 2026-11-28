@@ -65,8 +65,8 @@ class EventController extends Controller
             'team' => ['slug' => $team->slug, 'name' => $team->name],
             'event' => [
                 ...$this->summary($event),
-                'description' => RichText::clean($event->localized('description')),
-                'rules' => RichText::clean($event->localized('rules')),
+                'description' => RichText::fromText($event->localized('description')),
+                'rules' => RichText::fromText($event->localized('rules')),
                 'documents' => $event->documentList(fn (Media $media): string => $media->getUrl()),
                 'categories' => $event->categories()->orderBy('position')->get()->map(fn (EventCategory $category): array => [
                     'id' => $category->getKey(),

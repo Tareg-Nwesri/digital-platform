@@ -122,7 +122,7 @@ return [
         'coach_name' => 'اسم المدرب', 'team_city' => 'مدينة الفريق', 'team_age' => 'عمر الفريق',
         'age_group' => 'الفئة العمرية', 'phone_number' => 'رقم الهاتف', 'members' => 'الأعضاء',
         'members.*.name' => 'اسم العضو', 'members.*.age' => 'عمر العضو',
-        'logo' => 'الشعار', 'robot_photo' => 'صورة الروبوت', 'role_id' => 'الدور',
+        'logo' => 'الشعار', 'robot_photo' => 'صورة الروبوت', 'role_id' => 'الدور', 'role' => 'الدور',
         'participant_ids.*' => 'المشارك', 'title' => 'العنوان', 'start_date' => 'تاريخ البداية',
         'end_date' => 'تاريخ النهاية', 'max_members' => 'الحد الأقصى للأعضاء',
         'banner_path' => 'صورة الغلاف', 'gallery_photos' => 'صور المعرض',

@@ -431,6 +431,7 @@ const isPublicDraft = ref(props.department.is_public);
                             <FormSelect
                                 id="invite-role"
                                 name="role"
+                                :default-value="inviteRoles?.[0]"
                                 class="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                             >
                                 <FormOption

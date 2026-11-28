@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AcceptableValue } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
     Select,
     SelectContent,
@@ -19,8 +19,9 @@ import { toInner, toOuter } from './formSelectValue';
  * values, so "All", "None" and "No project" options work.
  *
  * It sizes to its content in rows (filters) and stretches in form grids.
- * With `default-value` instead of v-model it is uncontrolled, for native
- * forms that read it through `name`.
+ * Without v-model it keeps its own value (starting from `default-value`),
+ * for native forms that read it through `name`. The named field always
+ * carries the real value: '' for null, undefined and ''.
  */
 defineOptions({ inheritAttrs: false });
 
@@ -41,10 +42,24 @@ const emit = defineEmits<{
     change: [value: FormSelectValue];
 }>();
 
-const uncontrolled = computed(() => props.defaultValue !== undefined);
+const current = ref<FormSelectValue>(
+    props.modelValue !== undefined ? props.modelValue : props.defaultValue,
+);
+
+watch(
+    () => props.modelValue,
+    (value) => (current.value = value),
+);
+
+const submitted = computed(() =>
+    current.value === undefined || current.value === null
+        ? ''
+        : String(current.value),
+);
 
 function update(value: AcceptableValue): void {
     const outer = toOuter(value);
+    current.value = outer;
     emit('update:modelValue', outer);
     emit('change', outer);
 }
@@ -52,9 +67,7 @@ function update(value: AcceptableValue): void {
 
 <template>
     <Select
-        :model-value="uncontrolled ? undefined : toInner(modelValue)"
-        :default-value="uncontrolled ? toInner(defaultValue) : undefined"
-        :name="name"
+        :model-value="toInner(current)"
         :required="required"
         :disabled="disabled"
         :dir="dir"
@@ -71,4 +84,11 @@ function update(value: AcceptableValue): void {
             <slot />
         </SelectContent>
     </Select>
+    <input
+        v-if="name"
+        type="hidden"
+        :name="name"
+        :value="submitted"
+        :disabled="disabled"
+    />
 </template>

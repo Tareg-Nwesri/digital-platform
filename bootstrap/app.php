@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainRuleViolation;
 use App\Exceptions\InvalidTransition;
+use App\Http\Middleware\EnsureEmailIsVerifiedUnlessImpersonating;
 use App\Http\Middleware\EnsureNotImpersonating;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTeamActive;
@@ -39,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'team.active' => EnsureTeamActive::class,
             'super-admin' => EnsureSuperAdmin::class,
             'not-impersonating' => EnsureNotImpersonating::class,
+            'verified' => EnsureEmailIsVerifiedUnlessImpersonating::class,
             'bot-protected' => ProtectAgainstBots::class,
         ]);
 

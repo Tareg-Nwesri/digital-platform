@@ -89,6 +89,14 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 });
 
+/*
+ * Outside "verified": an impersonated user may not have verified their
+ * email, and the super admin must still be able to get back.
+ */
+Route::post('impersonate/leave', [ImpersonationController::class, 'leave'])
+    ->middleware('auth')
+    ->name('impersonate.leave');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('hub', HubController::class)->name('hub');
     Route::get('dashboard', [HubController::class, 'home'])->name('dashboard');
@@ -96,8 +104,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('admin/users/{user}/impersonate', [ImpersonationController::class, 'take'])
         ->middleware('not-impersonating')
         ->name('impersonate.take');
-    Route::post('impersonate/leave', [ImpersonationController::class, 'leave'])->name('impersonate.leave');
-
     Route::prefix('admin')->name('console.')->group(function () {
         Route::get('/', ConsoleDashboardController::class)
             ->middleware(['super-admin', 'workspace:platform'])

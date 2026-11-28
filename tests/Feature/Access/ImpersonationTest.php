@@ -42,6 +42,26 @@ it('returns to the original account when leaving', function () {
     $this->assertAuthenticatedAs($this->admin);
 });
 
+it('acts as a user whose email is not verified and leaves again', function () {
+    $unverified = User::factory()->unverified()->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('impersonate.take', $unverified))
+        ->assertRedirect(route('hub'));
+
+    $this->get(route('hub'))->assertOk();
+
+    $this->post(route('impersonate.leave'))->assertRedirect();
+
+    $this->assertAuthenticatedAs($this->admin);
+});
+
+it('still sends an unverified user to the verify page when nobody impersonates them', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->get(route('hub'))
+        ->assertRedirect(route('verification.notice'));
+});
+
 it('refuses impersonation by anyone but the super admin', function () {
     $this->actingAs($this->target)
         ->post(route('impersonate.take', User::factory()->create()))

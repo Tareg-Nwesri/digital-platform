@@ -2,9 +2,9 @@
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { Head, Link, router, useForm, setLayoutProps } from '@inertiajs/vue3';
-import { Plus, Trash2 } from '@lucide/vue';
+import { Check, Globe, Plus, Trash2, X } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import FinanceNav from '@/components/finance/FinanceNav.vue';
 import LogoField from '@/components/forms/LogoField.vue';
 import { logo as logoRoute } from '@/routes/console/finance/sponsors';
@@ -123,6 +123,19 @@ function removeContact(id: number): void {
 }
 
 const creating = ref(false);
+
+/* The home page shows active sponsors that agreed to be named and have a logo. */
+const publicChecks = computed(() => [
+    { label: trans('Active'), done: props.sponsor.isActive },
+    {
+        label: trans('Agreed to be named on the website'),
+        done: props.sponsor.publicConsent,
+    },
+    { label: trans('Has a logo'), done: props.sponsor.logo !== null },
+]);
+const shownPublicly = computed(() =>
+    publicChecks.value.every((check) => check.done),
+);
 </script>
 
 <template>
@@ -141,23 +154,71 @@ const creating = ref(false);
 
         <FinanceNav current="sponsors" />
 
-        <section class="rounded-xl border bg-card p-5" data-tour="sponsor-logo">
-            <h3 class="mb-3 font-semibold">{{ $t('Logo') }}</h3>
-            <LogoField
-                :logo="sponsor.logo"
-                :upload-url="logoRoute(sponsor.id).url"
-                :remove-url="destroyLogo(sponsor.id).url"
-                :can-edit="can.edit"
-                :hint="
-                    sponsor.publicConsent
-                        ? $t(
-                              'Shown on the public home page while the sponsor is active.',
-                          )
-                        : $t(
-                              'Not shown publicly: the sponsor has not agreed to be named.',
-                          )
-                "
-            />
+        <section
+            class="grid gap-6 rounded-xl border bg-card p-5 md:grid-cols-[1fr_auto]"
+            data-tour="sponsor-logo"
+        >
+            <div>
+                <h3 class="mb-3 font-semibold">{{ $t('Logo') }}</h3>
+                <LogoField
+                    :logo="sponsor.logo"
+                    :upload-url="logoRoute(sponsor.id).url"
+                    :remove-url="destroyLogo(sponsor.id).url"
+                    :can-edit="can.edit"
+                />
+            </div>
+            <div
+                class="grid content-start gap-2 rounded-lg border bg-muted/30 p-4 md:min-w-72"
+                data-test="public-status"
+            >
+                <div class="flex items-center gap-2">
+                    <Globe class="size-4 text-muted-foreground" />
+                    <span class="text-sm font-semibold">{{
+                        $t('On the public website')
+                    }}</span>
+                    <Badge
+                        :variant="shownPublicly ? 'default' : 'outline'"
+                        class="ms-auto"
+                        >{{ shownPublicly ? $t('Shown') : $t('Hidden') }}</Badge
+                    >
+                </div>
+                <ul class="grid gap-1.5 text-sm">
+                    <li
+                        v-for="check in publicChecks"
+                        :key="check.label"
+                        class="flex items-center gap-2"
+                        :class="
+                            check.done
+                                ? 'text-foreground'
+                                : 'text-muted-foreground'
+                        "
+                    >
+                        <span
+                            class="grid size-4 place-items-center rounded-full"
+                            :class="
+                                check.done
+                                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-muted text-muted-foreground'
+                            "
+                        >
+                            <Check
+                                v-if="check.done"
+                                class="size-3"
+                                stroke-width="3"
+                            />
+                            <X v-else class="size-3" stroke-width="3" />
+                        </span>
+                        {{ check.label }}
+                    </li>
+                </ul>
+                <p class="text-xs text-muted-foreground">
+                    {{
+                        $t(
+                            'Sponsors with all three appear in the sponsors band on the home page.',
+                        )
+                    }}
+                </p>
+            </div>
         </section>
 
         <div class="grid gap-6 xl:grid-cols-2">

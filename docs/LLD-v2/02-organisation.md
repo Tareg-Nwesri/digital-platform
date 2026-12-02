@@ -132,10 +132,24 @@ public function departmentsWith(User $u, string $permission): Collection;     //
 | DELETE | `/departments/{department}` | `.destroy` | `@destroy` (archive) | archive |
 | PUT | `/departments/{department}/ceiling` | `.ceiling` | `DepartmentCeilingController@update` | setCeiling |
 | PATCH | `/departments/{department}/members/{user}/admin` | `.members.admin` | `DepartmentMemberController@setAdmin` | setCeiling (super admin) |
+| POST | `/departments/{department}/members` | `.members.store` | `DepartmentMemberController@store` (Add participant, §6a) | manageMembers |
 | DELETE | `/departments/{department}/members/{user}` | `.members.destroy` | `@destroy` | manageMembers |
 | PUT | `/departments/{department}/members/{user}/permissions` | `.permissions.sync` | `DepartmentPermissionController@sync` | grant; not-impersonating |
 
 Invitations are covered in 01, under the route name `console.departments.invitations.*`.
+
+## 6a. Add participant (FR-DEP-13/14)
+
+One form adds a person to the department without an invitation round trip. The invitation flow stays for people who should create their own account.
+
+`Organisation\Services\DepartmentParticipantService::add(Department, array $person, bool $isAdmin, User $by): array{user: User, created: bool}`, in one transaction:
+1. `user_id` given → that account. Otherwise the lower-cased `email` is looked up, and an existing account is used.
+2. No account → create `User` (`name_en`, `name_ar`, `email`, random 32-character password, `can_login = true`, `is_active = true`, `email_verified_at = null`), and log `user.created` in the `access` log.
+3. `DepartmentService::addMember()` (refuses an existing member with `organisation.errors.already_member` under the `user` key).
+4. Revoke pending invitations for that e-mail in the department's workspace.
+5. After commit, for a created account only: `Password::broker()->createToken()` and `SetPasswordNotification` (sent now, like invitations) linking to Fortify's `password.reset` page.
+
+`Actions\Fortify\ResetUserPassword` also sets `email_verified_at` when it is null, because the reset link proves the address.
 
 ## 7. Form Requests
 
@@ -144,6 +158,7 @@ Invitations are covered in 01, under the route name `console.departments.invitat
 | `StoreDepartmentRequest` / `UpdateDepartmentRequest` | `name_en` required max 120; `name_ar` nullable max 120; `slug` nullable alpha_dash unique (ignore self); `description_*` nullable max 2000; `is_public` boolean |
 | `UpdateCeilingRequest` | `permissions` array; `permissions.*` in the delegable catalogue (the config minus reserved and admin-only) |
 | `SyncMemberPermissionsRequest` | `permissions` array; `permissions.*` string, then checked against the ceiling in the service |
+| `StoreDepartmentParticipantRequest` | authorize `manageMembers`; `user_id` nullable, an active user; `name_en` required without `user_id`, max 120; `name_ar` nullable max 120; `email` required without `user_id`, email:rfc max 190; `role` in `department-member` (and `department-admin` for the super admin only) |
 
 ## 8. Pages and props
 
@@ -152,6 +167,7 @@ Invitations are covered in 01, under the route name `console.departments.invitat
 | `console/Departments/Index.vue` | `departments: {id, slug, name, membersCount, adminsCount, isPublic}[]` |
 | `console/Departments/Show.vue` | Tabs: **Overview** (counts per area, recent activity), **Members** (`{id, name, email, isAdmin, permissions: string[]}[]`), **Permissions** (a matrix of areas × actions; ceiling checkboxes for the super admin; per-member toggles for admins, limited to the ceiling), **Invitations** (pending list) |
 | | `catalogue: {area: string, actions: string[]}[]`, `ceiling: string[]`, `canEditCeiling`, `canManageMembers` |
+| | `candidates?: {id, name, email}[]`: an optional prop (`Inertia::optional`) of active users not in the department, loaded when the **Add participant** dialog opens (`components/organisation/AddParticipantDialog.vue`, tabs "Existing account" / "New person") |
 
 **Permission matrix UI:**
 - Rows are members; columns are `area.view` and `area.edit`.
@@ -168,6 +184,7 @@ Invitations are covered in 01, under the route name `console.departments.invitat
 - `lowering the ceiling revokes members' permissions immediately`
 - `granting edit implies view and revoking view removes edit`
 - `a member with events.view of department A cannot see department B's events`
+- `DepartmentParticipantTest`: adds an existing user; a known e-mail resolves to that user; a new person gets an account and a set-password mail; the reset verifies the e-mail; a pending invitation is revoked; duplicates are refused; only the super admin adds admins; members are forbidden
 - `removing a member revokes every permission in that department`
 - `archiving a department removes all its roles and permissions`
 - `the nightly check reports permissions outside the ceiling`

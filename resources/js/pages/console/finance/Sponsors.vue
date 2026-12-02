@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import ImageUpload from '@/components/forms/ImageUpload.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
@@ -60,6 +61,7 @@ const form = useForm({
     type: props.types[0] ?? 'company',
     website: '',
     public_consent: false,
+    logo: null as File | null,
 });
 
 function create(): void {
@@ -224,6 +226,20 @@ const columns: ListColumn<SponsorRow>[] = [
                             dir="ltr"
                         />
                         <InputError :message="form.errors.website" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="sponsor-logo"
+                            >{{ $t('Logo') }}
+                            <span class="text-muted-foreground">{{
+                                $t('(optional)')
+                            }}</span></Label
+                        >
+                        <ImageUpload
+                            id="sponsor-logo"
+                            name="logo"
+                            :error="form.errors.logo"
+                            @change="(file) => (form.logo = file)"
+                        />
                     </div>
                     <label class="flex items-center gap-3 text-sm">
                         <Checkbox

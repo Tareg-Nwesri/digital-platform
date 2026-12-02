@@ -1,0 +1,1 @@
+import{En as e,Nt as t,Z as n,ct as r,en as i,qt as a,sr as o}from"./dist-jVGu4_vM.js";import{a as s}from"./DialogTitle-WsUeAXKC.js";var c=r({__name:`DialogClose`,props:{asChild:{type:Boolean},as:{}},setup(r){let c=r;return(r,l)=>(a(),n(o(s),t({"data-slot":`dialog-close`},c),{default:e(()=>[i(r.$slots,`default`)]),_:3},16))}});export{c as t};

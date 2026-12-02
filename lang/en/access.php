@@ -31,6 +31,13 @@ return [
             'expires' => 'This invitation expires on :date.',
         ],
     ],
+    'set_password' => [
+        'subject' => 'Your account for :name is ready',
+        'greeting' => 'Welcome!',
+        'intro' => 'An account was created for you in :name on the Digital Robotics platform. Choose a password to sign in.',
+        'action' => 'Choose your password',
+        'expires' => 'This link works for :minutes minutes. After that, use "Forgot password" on the sign-in page.',
+    ],
     'users' => [
         'activated' => ':name can sign in again.',
         'deactivated' => ':name has been deactivated and signed out.',

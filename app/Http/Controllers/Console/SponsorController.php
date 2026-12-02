@@ -58,7 +58,11 @@ class SponsorController extends Controller
 
     public function store(SponsorRequest $request): RedirectResponse
     {
-        $sponsor = Sponsor::query()->create($request->validated());
+        $sponsor = Sponsor::query()->create($request->safe()->except('logo'));
+
+        if ($request->hasFile('logo')) {
+            $sponsor->addMediaFromRequest('logo')->toMediaCollection('logo');
+        }
 
         return $this->done('sponsor_saved', to_route('console.finance.sponsors.show', $sponsor));
     }
@@ -99,7 +103,7 @@ class SponsorController extends Controller
 
     public function update(SponsorRequest $request, Sponsor $sponsor): RedirectResponse
     {
-        $sponsor->update($request->validated());
+        $sponsor->update($request->safe()->except('logo'));
 
         return $this->done('sponsor_saved', back());
     }

@@ -6,6 +6,8 @@ import {
     Inbox,
     LayoutGrid,
     Layers,
+    Megaphone,
+    MessageSquare,
     Newspaper,
     ScrollText,
     Settings,
@@ -38,6 +40,8 @@ const icons: Record<string, LucideIcon> = {
     'user-cog': UserCog,
     'scroll-text': ScrollText,
     'sliders-horizontal': SlidersHorizontal,
+    'message-square': MessageSquare,
+    megaphone: Megaphone,
 };
 
 export function navIcon(name: string): LucideIcon {

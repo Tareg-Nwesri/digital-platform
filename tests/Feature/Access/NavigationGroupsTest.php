@@ -35,7 +35,8 @@ it('groups the team workspace into team, work, and events and budget', function 
 
     $nav = $this->actingAs($captain)->get(route('workspace.dashboard', $team->slug))->inertiaProps('nav');
 
-    expect(groupOrder($nav))->toBe(['team', 'work', 'activities'])
+    expect(groupOrder($nav))->toBe(['team', 'work', 'activities', 'messages'])
+        ->and(collect($nav)->where('group', 'messages')->pluck('key')->all())->toBe(['messages', 'announcements'])
         ->and(collect($nav)->where('group', 'team')->pluck('key')->all())->toBe(['dashboard', 'members', 'settings'])
         ->and(collect($nav)->where('group', 'activities')->pluck('key')->all())->toBe(['events', 'budget'])
         ->and($nav[0]['groupLabel'])->toBe('Team');
@@ -49,5 +50,5 @@ it('groups the console by domain for the super admin', function () {
 
     expect(groupOrder($nav))->toBe(['platform', 'teams', 'catalogue', 'finance', 'communication'])
         ->and(collect($nav)->where('group', 'teams')->pluck('key')->all())->toBe(['teams', 'events'])
-        ->and(collect($nav)->where('group', 'communication')->pluck('key')->all())->toBe(['content', 'inbox']);
+        ->and(collect($nav)->where('group', 'communication')->pluck('key')->all())->toBe(['content', 'inbox', 'messages', 'announcements']);
 });

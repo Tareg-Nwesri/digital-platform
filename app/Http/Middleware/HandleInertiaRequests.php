@@ -4,8 +4,11 @@ namespace App\Http\Middleware;
 
 use App\Domain\Access\Services\Navigation;
 use App\Domain\Access\Services\WorkspaceProps;
+use App\Domain\Communication\Services\AnnouncementService;
+use App\Domain\Communication\Services\ConversationService;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 use Spatie\Honeypot\Honeypot;
 
@@ -53,11 +56,38 @@ class HandleInertiaRequests extends Middleware
             'can' => fn (): array => app(WorkspaceProps::class)->can($request->user()),
             'features' => fn (): array => app(WorkspaceProps::class)->features(),
             'nav' => fn (): array => app(Navigation::class)->for($request->user()),
+            'inbox' => fn (): ?array => $this->inbox($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'honeypot' => fn (): array => (new Honeypot(config('honeypot')))->toArray(),
             'turnstile' => fn (): array => [
                 'enabled' => (bool) config('turnstile.enabled'),
                 'siteKey' => config('turnstile.sitekey'),
+            ],
+        ];
+    }
+
+    /**
+     * Unread counts for the sidebar badges and the pinned announcement
+     * banner (LLD 12 §5). Refreshed by the messages page's poll.
+     *
+     * @return array{messages: int, announcements: int, banner: array{id: int, title: string, body: string}|null}|null
+     */
+    private function inbox(?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        $announcements = app(AnnouncementService::class);
+        $banner = $announcements->banner($user);
+
+        return [
+            'messages' => app(ConversationService::class)->unreadTotal($user),
+            'announcements' => $announcements->unreadFor($user)->count(),
+            'banner' => $banner === null ? null : [
+                'id' => $banner->getKey(),
+                'title' => (string) $banner->localized('title'),
+                'body' => Str::limit((string) $banner->localized('body'), 200),
             ],
         ];
     }

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Communication\AnnouncementController;
+use App\Http\Controllers\Communication\MessageController;
 use App\Http\Controllers\Console\AuditController;
 use App\Http\Controllers\Console\CatalogueCategoryController;
 use App\Http\Controllers\Console\CataloguePartController;
@@ -22,6 +24,7 @@ use App\Http\Controllers\Console\ImpersonationController;
 use App\Http\Controllers\Console\InboxController;
 use App\Http\Controllers\Console\PayoutController;
 use App\Http\Controllers\Console\PostController;
+use App\Http\Controllers\Console\PostMediaController;
 use App\Http\Controllers\Console\ReceiptController;
 use App\Http\Controllers\Console\ReportController;
 use App\Http\Controllers\Console\SettingsController;
@@ -67,6 +70,7 @@ Route::prefix('{locale}')->whereIn('locale', ['en', 'ar'])->name('public.')->gro
     Route::get('projects/{slug}', [SiteController::class, 'project'])->name('projects.show');
     Route::get('news', [SiteController::class, 'news'])->name('news.index');
     Route::get('news/{slug}', [SiteController::class, 'article'])->name('news.show');
+    Route::get('news/{slug}/documents/{media}', [SiteController::class, 'articleDocument'])->whereNumber('media')->name('news.documents');
 });
 
 Route::post('locale/{locale}', LocaleController::class)
@@ -100,6 +104,23 @@ Route::post('impersonate/leave', [ImpersonationController::class, 'leave'])
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('hub', HubController::class)->name('hub');
     Route::get('dashboard', [HubController::class, 'home'])->name('dashboard');
+
+    Route::prefix('messages')->name('messages.')->group(function () {
+        Route::get('/', [MessageController::class, 'index'])->name('index');
+        Route::post('/', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('store');
+        Route::get('{conversation}', [MessageController::class, 'show'])->whereNumber('conversation')->name('show');
+        Route::post('{conversation}', [MessageController::class, 'reply'])->whereNumber('conversation')->middleware('throttle:60,1')->name('reply');
+    });
+
+    Route::prefix('announcements')->name('announcements.')->group(function () {
+        Route::get('/', [AnnouncementController::class, 'index'])->name('index');
+        Route::get('create', [AnnouncementController::class, 'create'])->name('create');
+        Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+        Route::get('{announcement}/edit', [AnnouncementController::class, 'edit'])->name('edit');
+        Route::put('{announcement}', [AnnouncementController::class, 'update'])->name('update');
+        Route::delete('{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+        Route::post('{announcement}/read', [AnnouncementController::class, 'read'])->name('read');
+    });
 
     Route::post('admin/users/{user}/impersonate', [ImpersonationController::class, 'take'])
         ->middleware('not-impersonating')
@@ -222,6 +243,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{post}/submit', [PostController::class, 'submit'])->name('submit');
             Route::post('{post}/publish', [PostController::class, 'publish'])->name('publish');
             Route::post('{post}/unpublish', [PostController::class, 'unpublish'])->name('unpublish');
+            Route::post('{post}/cover', [PostMediaController::class, 'cover'])->name('cover');
+            Route::delete('{post}/cover', [PostMediaController::class, 'destroyCover'])->name('cover.destroy');
+            Route::post('{post}/photos', [PostMediaController::class, 'storePhotos'])->name('photos.store');
+            Route::delete('{post}/photos/{media}', [PostMediaController::class, 'destroyPhoto'])->whereNumber('media')->name('photos.destroy');
+            Route::post('{post}/documents', [PostMediaController::class, 'storeDocument'])->name('documents.store');
+            Route::delete('{post}/documents/{media}', [PostMediaController::class, 'destroyDocument'])->whereNumber('media')->name('documents.destroy');
         });
 
         Route::prefix('inbox')->name('inbox.')->middleware('workspace:platform')->group(function () {
@@ -276,6 +303,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [DepartmentController::class, 'show'])->name('show');
             Route::patch('/', [DepartmentController::class, 'update'])->name('update');
             Route::put('ceiling', DepartmentCeilingController::class)->name('ceiling');
+            Route::post('members', [DepartmentMemberController::class, 'store'])->name('members.store');
             Route::patch('members/{user}/admin', [DepartmentMemberController::class, 'setAdmin'])->name('members.admin');
             Route::delete('members/{user}', [DepartmentMemberController::class, 'destroy'])->name('members.destroy');
             Route::put('members/{user}/permissions', DepartmentPermissionController::class)

@@ -10,6 +10,8 @@ return [
         'already_member' => 'This person is already in the department.',
     ],
     'flash' => [
+        'participant_added' => ':name was added to the department.',
+        'participant_created' => 'Account created for :name and added to the department. They will get an e-mail to choose a password.',
         'created' => 'Department created.',
         'updated' => 'Department updated.',
         'ceiling_saved' => 'Permission ceiling saved.',

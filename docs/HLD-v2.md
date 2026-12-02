@@ -111,6 +111,7 @@ flowchart LR
     EVT[Events<br/>events · categories · registrations · results]
     FIN[Finance<br/>ledger · sponsors · budgets · payouts]
     CON[Content<br/>posts · inbox · pages]
+    COM[Communication<br/>messages · channels · announcements]
     PUB[Public site<br/>read-only views]
     REP[Reports & audit]
 
@@ -125,6 +126,8 @@ flowchart LR
     FIN --> EVT
     FIN --> CAT
     CON --> ORG
+    COM --> ORG
+    COM --> TEAM
     PUB --> TEAM
     PUB --> WORK
     PUB --> EVT
@@ -151,6 +154,7 @@ app/
     Events/        Event, EventCategory, Registration, EntryRules, RegistrationService
     Finance/       FinanceAccount, LedgerTransaction, LedgerService, SplitCalculator, PayoutService
     Content/       Post, ContactMessage
+    Communication/ Conversation, Message, Announcement, ContactRules, ConversationService, AnnouncementService
   Http/
     Controllers/{Public,Console,Workspace,Auth}/
     Middleware/    SetLocale, ResolveWorkspace, EnsureNotImpersonating, HandleInertiaRequests
@@ -363,6 +367,14 @@ stateDiagram-v2
 - **Posts:** draft → scheduled → published. A scheduled task publishes posts when their time comes.
 - **Contact messages:** go to the inbox department set in the settings, with status new → in progress → closed.
 
+### 7.5.1 Communication (FR-COM)
+- **Owns:** `conversations`, `conversation_participants`, `messages`, `announcements`, `announcement_reads`.
+- **Reach:** `ContactRules` turns the role rules of FR-COM-02 into one query over `department_members`, `team_members` and the Spatie role assignments in team workspaces. These are role rules, not delegable permissions, so they stay out of the ceiling matrix.
+- **Channels:** one conversation per department and team, created on first use. Access is checked against current membership, so it can never go stale; participant rows only hold read state.
+- **Privacy:** conversations are not checked through `Gate`, because `Gate::before` would let the super admin read everything. `ConversationService::canView` decides and answers 404.
+- **Updates:** the messages page polls (`usePoll`, 10 s) for `conversations`, `thread` and `inbox`. No websockets on shared hosting.
+- **Announcements:** audiences everyone / department (+ supervised teams) / team; optional queued mail (`AnnouncementPublishedNotification`); read tracking drives the sidebar badge and the pinned banner.
+
 ### 7.6 Finance (FR-FIN)
 See section 9.
 
@@ -507,6 +519,7 @@ flash                { success?, error? }
 locale, dir          'ar', 'rtl'
 honeypot             spatie Honeypot object (public + auth pages)
 turnstile            { siteKey }
+inbox                null | { messages, announcements, banner: null | { id, title, body } } // unread counts (FR-COM-05/10)
 ```
 
 `can` and `features` only hide or show UI. Every rule is enforced again on the server (UI-06, FR-ACC-08).
@@ -628,6 +641,7 @@ flowchart LR
 | 3.6 Catalogue | 7.3 |
 | 3.7 Events | 7.4 |
 | 3.8 Content, inbox, reports | 7.5, 11 (audit) |
+| 3.8.1 Messaging and announcements | 7.5.1, 10.2 |
 | 3.9 Finance | 9 |
 | 3.10 Public website | 7.7, 10.4 |
 | 3.11–3.13 NFRs | 8.2, 11, 12, 13, 15 |

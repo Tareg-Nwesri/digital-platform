@@ -102,6 +102,7 @@ class DepartmentController extends Controller
                 'members' => $this->members($department),
                 'invitations' => $this->invitations($department),
                 'inviteRoles' => $user->isSuperAdmin() ? ['department-member', 'department-admin'] : ['department-member'],
+                'candidates' => Inertia::optional(fn (): array => $this->candidates($department)),
             ] : []),
         ]);
     }
@@ -141,6 +142,27 @@ class DepartmentController extends Controller
                 'permissions' => $member->permissions->pluck('name')->sort()->values()->all(),
             ])
             ->all());
+    }
+
+    /**
+     * Active accounts not yet in the department, for "Add participant".
+     * Loaded only when the dialog opens (an optional prop).
+     *
+     * @return list<array{id: int, name: string, email: string|null}>
+     */
+    private function candidates(Department $department): array
+    {
+        return User::query()
+            ->where('is_active', true)
+            ->whereDoesntHave('departments', fn ($query) => $query->whereKey($department->getKey()))
+            ->orderBy('name_en')
+            ->get(['id', 'name_en', 'name_ar', 'email'])
+            ->map(fn (User $candidate): array => [
+                'id' => $candidate->getKey(),
+                'name' => $candidate->name,
+                'email' => $candidate->email,
+            ])
+            ->all();
     }
 
     /**

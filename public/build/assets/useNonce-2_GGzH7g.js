@@ -1,0 +1,1 @@
+import{Y as e,Zn as t}from"./dist-jVGu4_vM.js";import{n}from"./ConfigProvider-Ze9c9rtR.js";function r(r){let i=n({nonce:t()});return e(()=>r?.value||i.nonce?.value)}export{r as t};

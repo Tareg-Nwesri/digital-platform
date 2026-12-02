@@ -2,6 +2,7 @@
 
 return [
     'groups' => [
+        'messages' => 'Messages',
         'team' => 'Team',
         'work' => 'Work',
         'activities' => 'Events & budget',
@@ -30,6 +31,10 @@ return [
         'finance' => 'Finance',
         'content' => 'News',
         'inbox' => 'Inbox',
+    ],
+    'communication' => [
+        'messages' => 'Messages',
+        'announcements' => 'Announcements',
     ],
     'platform' => [
         'console' => 'Console',

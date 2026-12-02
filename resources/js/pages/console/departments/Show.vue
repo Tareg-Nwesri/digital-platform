@@ -6,6 +6,7 @@ import { Form, Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, reactive, ref, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
+import AddParticipantDialog from '@/components/organisation/AddParticipantDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ const props = defineProps<{
         expiresAt: string | null;
     }[];
     inviteRoles?: string[];
+    candidates?: { id: number; name: string; email: string | null }[];
 }>();
 
 setLayoutProps({
@@ -205,6 +207,7 @@ function revoke(invitationId: number) {
 }
 
 const isPublicDraft = ref(props.department.is_public);
+const addingParticipant = ref(false);
 </script>
 
 <template>
@@ -330,6 +333,20 @@ const isPublicDraft = ref(props.department.is_public);
 
         <!-- Members -->
         <section v-if="tab === 'members' && members" class="grid gap-6">
+            <div class="flex justify-end">
+                <Button
+                    data-test="add-participant"
+                    @click="addingParticipant = true"
+                >
+                    {{ $t('Add participant') }}
+                </Button>
+                <AddParticipantDialog
+                    v-model:open="addingParticipant"
+                    :department-slug="department.slug"
+                    :roles="inviteRoles ?? ['department-member']"
+                    :candidates="candidates"
+                />
+            </div>
             <div class="overflow-x-auto rounded-xl border bg-card">
                 <table class="w-full text-sm">
                     <thead class="border-b bg-muted/40 text-muted-foreground">

@@ -27,6 +27,7 @@ class SponsorRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:5000'],
             'public_consent' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
+            'logo' => ['nullable', ...SponsorLogoRequest::FILE_RULES],
         ];
     }
 }

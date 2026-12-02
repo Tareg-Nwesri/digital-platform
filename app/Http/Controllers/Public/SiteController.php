@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * LLD 09: the public website. Every query goes through the models' public
@@ -36,7 +37,7 @@ class SiteController extends Controller
             'teams' => Team::query()->public()->latest('approved_at')->limit(4)->get()->map(fn (Team $team): array => self::teamCard($team))->all(),
             'projects' => Project::query()->public()->with('team')->latest('published_at')->limit(3)->get()->map(fn (Project $project): array => self::projectCard($project))->all(),
             'events' => Event::query()->public()->orderByDesc('starts_at')->limit(3)->get()->map(fn (Event $event): array => EventController::card($event))->all(),
-            'news' => Post::query()->public()->latest('published_at')->limit(3)->get()->map(fn (Post $post): array => self::postCard($post))->all(),
+            'news' => Post::query()->public()->with('media')->latest('published_at')->limit(3)->get()->map(fn (Post $post): array => self::postCard($post))->all(),
             'sponsors' => Sponsor::query()
                 ->where('is_active', true)
                 ->where('public_consent', true)
@@ -164,18 +165,31 @@ class SiteController extends Controller
     {
         return Inertia::render('public/news/Index', [
             'meta' => PublicMeta::make(__('public_site.news'), __('public_site.news_intro')),
-            'posts' => Post::query()->public()->latest('published_at')->paginate(12)->through(fn (Post $post): array => self::postCard($post)),
+            'posts' => Post::query()->public()->with('media')->latest('published_at')->paginate(12)->through(fn (Post $post): array => self::postCard($post)),
         ]);
     }
 
     public function article(string $locale, string $slug): Response
     {
-        $post = Post::query()->public()->where('slug', $slug)->firstOrFail();
+        $post = Post::query()->public()->where('slug', $slug)->with('media')->firstOrFail();
 
         return Inertia::render('public/news/Show', [
-            'meta' => PublicMeta::make($post->localized('title'), $post->localized('excerpt')),
-            'post' => [...self::postCard($post), 'body' => RichText::clean($post->localized('body'))],
+            'meta' => PublicMeta::make($post->localized('title'), $post->localized('excerpt'), $post->coverUrl('card')),
+            'post' => [
+                ...self::postCard($post),
+                'cover' => $post->coverUrl(),
+                'body' => RichText::clean($post->localized('body')),
+                'photos' => $post->photoList(),
+                'documents' => $post->documentList(fn (Media $media): string => route('public.news.documents', [$locale, $post->slug, $media->getKey()])),
+            ],
         ]);
+    }
+
+    public function articleDocument(string $locale, string $slug, int $media): Media
+    {
+        $post = Post::query()->public()->where('slug', $slug)->firstOrFail();
+
+        return $post->media()->where('collection_name', 'documents')->findOrFail($media);
     }
 
     public function sitemap(): HttpResponse
@@ -247,7 +261,7 @@ class SiteController extends Controller
     }
 
     /**
-     * @return array{slug: string, title: string, excerpt: string|null, publishedAt: string|null}
+     * @return array{slug: string, title: string, excerpt: string|null, publishedAt: string|null, image: string|null}
      */
     private static function postCard(Post $post): array
     {
@@ -256,6 +270,7 @@ class SiteController extends Controller
             'title' => (string) $post->localized('title'),
             'excerpt' => $post->localized('excerpt'),
             'publishedAt' => $post->published_at?->toIso8601String(),
+            'image' => $post->coverUrl('card'),
         ];
     }
 }

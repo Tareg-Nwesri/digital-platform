@@ -61,6 +61,32 @@ it('uploads, replaces and removes a sponsor logo', function () {
     expect($this->sponsor->fresh()->getMedia('logo'))->toBeEmpty();
 });
 
+it('saves the logo given when the sponsor is created', function () {
+    $this->actingAs($this->editor)
+        ->post(route('console.finance.sponsors.store'), [
+            'name_en' => 'Almadar',
+            'type' => SponsorType::Company->value,
+            'public_consent' => '1',
+            'logo' => UploadedFile::fake()->image('almadar.png', 400, 200),
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $sponsor = Sponsor::query()->where('name_en', 'Almadar')->sole();
+    expect($sponsor->getMedia('logo'))->toHaveCount(1)
+        ->and($sponsor->public_consent)->toBeTrue();
+
+    $this->actingAs($this->editor)
+        ->post(route('console.finance.sponsors.store'), [
+            'name_en' => 'Bad logo',
+            'type' => SponsorType::Company->value,
+            'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'),
+        ])
+        ->assertSessionHasErrors('logo');
+
+    expect(Sponsor::query()->where('name_en', 'Bad logo')->exists())->toBeFalse();
+});
+
 it('refuses SVG and other non-image files', function (UploadedFile $file) {
     $this->actingAs($this->editor)
         ->post(route('console.finance.sponsors.logo', $this->sponsor), ['logo' => $file])

@@ -22,6 +22,21 @@ import type { NavGroup } from '@/types';
 
 const page = usePage();
 
+/** Unread counts from the shared "inbox" prop (LLD 12 §5). */
+function badgeFor(key: string): number | undefined {
+    const inbox = page.props.inbox;
+
+    if (key === 'messages') {
+        return inbox?.messages || undefined;
+    }
+
+    if (key === 'announcements') {
+        return inbox?.announcements || undefined;
+    }
+
+    return undefined;
+}
+
 /**
  * The sidebar comes from the server (Navigation.php): only routes the viewer may use.
  */
@@ -40,6 +55,7 @@ const navGroups = computed<NavGroup[]>(() => {
             title: item.label,
             href: item.href,
             icon: navIcon(item.icon),
+            badge: badgeFor(item.key),
         });
     }
 

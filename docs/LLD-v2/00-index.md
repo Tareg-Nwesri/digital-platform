@@ -25,6 +25,7 @@ A developer should be able to implement a module from its file without guessing.
 | [08-content-reports.md](08-content-reports.md) | Posts, inbox, settings, reports, audit | 3.8 | 7.5, 11 |
 | [09-public-site.md](09-public-site.md) | Public pages, SEO, sitemap, caching | 3.10 | 7.7, 10.4 |
 | [10-frontend.md](10-frontend.md) | Vue structure, layouts, components, composables, types | 3.1.1 | 10 |
+| [12-communication.md](12-communication.md) | Messaging, department/team channels, announcements | 3.8.1 | 7.5.1 |
 | [11-platform.md](11-platform.md) | Config, scheduler, queue, notifications, seeding, deployment, test matrix | 3.11–3.13 | 11–13 |
 
 ## 1. Naming and code conventions

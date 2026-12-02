@@ -117,6 +117,7 @@ flowchart LR
 | Catalogue               | Shared parts, categories, vendors, offers with prices; team suggestions with approval                                                               |
 | Events                  | Configure events and categories, lifecycle, organiser-added teams, applications and approval, rules, results                                        |
 | Content and inbox       | News posts, featured team work, contact messages routed to a department                                                                             |
+| Communication           | Internal messaging with role-based reach, department and team group chats, announcements by audience with optional e-mail                          |
 | Finance and sponsorship | Sponsors and sponsorships, receipts with split rules, funds and budgets, funding requests and reinvestment, expenses, payouts to people, statements |
 | Reports and audit       | Department dashboards, activity log, exports                                                                                                        |
 | Public website          | Bilingual pages for teams, projects, robots, events with results, news, contact; SEO metadata; sitemap                                              |
@@ -231,6 +232,8 @@ One user can hold several memberships, for example coach of two teams and a memb
 | FR-DEP-10 | Records that belong to a department (events, posts, inbox messages) shall be visible only to that department's staff and the super admin.                                                              | M   |
 | FR-DEP-11 | A department may supervise teams. Its staff with `teams.view` see only supervised teams, unless the ceiling includes `teams.view.all`.                                                                 | S   |
 | FR-DEP-12 | Every permission change shall be written to the activity log: who, whom, what, when.                                                                                                                   | M   |
+| FR-DEP-13 | Staff with `members.manage` shall add participants to their department directly from an "Add participant" form: pick an existing active account, or enter a name and e-mail. Only the super admin may add a department admin. | M   |
+| FR-DEP-14 | When the e-mail in FR-DEP-13 has no account, one shall be created and sent a link to choose a password. Setting the password verifies the e-mail. A known e-mail resolves to its existing account, and any pending invitation for the person is revoked. | M   |
 
 ### 3.4 Teams, tiers and features (FR-TEAM) — phases 2–3
 
@@ -305,6 +308,23 @@ One user can hold several memberships, for example coach of two teams and a memb
 | FR-CON-06 | Department admins shall see a department report: their department's counts (e.g. registrations by status, suggestions pending, messages open) and its activity log, with date filters.                | M   |
 | FR-CON-07 | Reports and lists with `reports.view` shall be exportable to CSV **[Open: spatie/simple-excel]**.                                                                                                     | C   |
 | FR-CON-08 | The super admin shall see the full activity log across the platform and filter it by user, workspace, subject and date.                                                                               | M   |
+
+### 3.8.1 Messaging and announcements (FR-COM) — phase 5
+
+Internal communication between signed-in users. It is separate from the public contact inbox (FR-CON-04).
+
+| ID        | Requirement                                                                                                                                                                                                                                 | Pri |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| FR-COM-01 | A signed-in user shall start a direct conversation with one person, or a group conversation with several people and an optional name, with only the people FR-COM-02 allows. A second direct message to the same person reuses the conversation. | M   |
+| FR-COM-02 | Who may start a conversation with whom: the super admin with anyone; a department admin with members of their own departments, the admins of every department, the super admins and the captains and coaches of the teams their departments supervise; a department member with members of their own departments only; a team member with their teammates; a team captain or coach also with the admins of the team's supervising department. Inactive and no-login accounts cannot be reached. | M   |
+| FR-COM-03 | Every participant of a conversation may reply to it, whoever started it. Nobody else may read it, the super admin included.                                                                                                                 | M   |
+| FR-COM-04 | Every department and every active team shall have one group chat. Access follows current membership: people who join see it and its history, and people who leave lose it.                                                                     | M   |
+| FR-COM-05 | Unread messages shall be counted per conversation and in total, and shown as a badge in the sidebar. New messages appear without a page reload, by polling at most every 10 seconds (shared hosting has no websockets). File attachments are out of scope. | M   |
+| FR-COM-06 | Announcements have an audience: everyone, one department (its members and the members of the teams it supervises) or one team. They have a title and text in EN/AR, and may be pinned.                                                         | M   |
+| FR-COM-07 | Only the super admin posts to everyone. The super admin and a department's admins post to that department and to the teams it supervises. A team's captain posts to that team.                                                                 | M   |
+| FR-COM-08 | Each user sees only the announcements of their audiences, plus their own, in a feed with pinned items first. The author and the super admin may edit or delete an announcement.                                                                | M   |
+| FR-COM-09 | When posting, the author may choose to also send the announcement by e-mail, in each recipient's language, through the queue. Edits never send e-mail again.                                                                                    | S   |
+| FR-COM-10 | Reads shall be tracked per user. The newest unread pinned announcement shows as a banner on every console and workspace page until the user dismisses it or opens the feed.                                                                       | S   |
 
 ### 3.9 Finance and sponsorship (FR-FIN) — phases 2–3
 
@@ -457,6 +477,11 @@ The finance module is a small ledger. Every movement of money is one immutable t
 | EventResult                 | registration_id, placement, score, notes, published_at                                                                                                                                 | Registration                                                                     |
 | Post                        | department_id, slug, title/excerpt/body en/ar, status, published_at                                                                                                                    | Department; cover (media)                                                        |
 | ContactMessage              | department_id, name, email, subject, message, locale, status, notes                                                                                                                    | Department                                                                       |
+| Conversation                | type (direct / group / department / team), department_id, team_id, title, created_by, last_message_at                                                                                 | Participants, messages; one per department or team for channels                  |
+| ConversationParticipant     | conversation_id, user_id, last_read_message_id, joined_at                                                                                                                             | Conversation ↔ User (read state; channel access follows membership)              |
+| Message                     | conversation_id, user_id, body                                                                                                                                                         | Conversation, author                                                             |
+| Announcement                | audience (everyone / department / team), department_id, team_id, title/body en/ar, is_pinned, send_email, published_at, author_id                                                   | Department or team; readers                                                      |
+| AnnouncementRead            | announcement_id, user_id, read_at                                                                                                                                                      | Announcement ↔ User                                                              |
 | Feature values (Pennant)    | feature name, scope (Team), value                                                                                                                                                      | Team                                                                             |
 | Sponsor                     | name en/ar, type, website, notes, public_consent, is_active                                                                                                                            | Contacts, sponsorships; logo (media)                                             |
 | SponsorContact              | sponsor_id, name, role, phone, email                                                                                                                                                   | Sponsor                                                                          |

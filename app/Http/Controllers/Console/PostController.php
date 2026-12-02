@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * LLD 08 §5: news posts in the console.
@@ -92,6 +93,9 @@ class PostController extends Controller
                 'bodyAr' => $post->body_ar,
                 'status' => $post->status->value,
                 'publishedAt' => $post->published_at?->toIso8601String(),
+                'cover' => $post->coverUrl(),
+                'photos' => $post->photoList(),
+                'documents' => $post->documentList(fn (Media $media): string => $media->getUrl()),
             ],
             'departments' => $this->departmentOptions($user),
             'can' => [

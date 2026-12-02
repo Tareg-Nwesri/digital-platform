@@ -2,6 +2,7 @@
 
 return [
     'groups' => [
+        'messages' => 'الرسائل',
         'team' => 'الفريق',
         'work' => 'العمل',
         'activities' => 'الفعاليات والميزانية',
@@ -30,6 +31,10 @@ return [
         'finance' => 'المالية',
         'content' => 'الأخبار',
         'inbox' => 'الرسائل',
+    ],
+    'communication' => [
+        'messages' => 'الرسائل',
+        'announcements' => 'الإعلانات',
     ],
     'platform' => [
         'console' => 'لوحة التحكم',

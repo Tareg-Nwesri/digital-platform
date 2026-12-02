@@ -1,0 +1,1 @@
+import{r as e}from"./ConfigProvider-Ze9c9rtR.js";function t(e){return e==null}var[n,r]=e(`FieldRoot`);export{t as n,n as t};

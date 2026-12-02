@@ -33,6 +33,16 @@ final class Navigation
     ];
 
     /**
+     * Messages and announcements: in every sidebar for signed-in users (LLD 12 §5).
+     *
+     * @var list<array{0: string, 1: string, 2: string}>
+     */
+    private const COMMUNICATION_ITEMS = [
+        ['messages', 'messages.index', 'message-square'],
+        ['announcements', 'announcements.index', 'megaphone'],
+    ];
+
+    /**
      * Console areas: key, route, permission (in any of the viewer's departments), icon.
      *
      * @var list<array{0: string, 1: string, 2: string, 3: string}>
@@ -78,7 +88,7 @@ final class Navigation
     /**
      * @var list<string>
      */
-    private const GROUP_ORDER = ['team', 'work', 'activities', 'platform', 'departments', 'teams', 'catalogue', 'finance', 'communication'];
+    private const GROUP_ORDER = ['team', 'work', 'activities', 'messages', 'platform', 'departments', 'teams', 'catalogue', 'finance', 'communication'];
 
     /**
      * Super admin only: key, route, icon.
@@ -134,7 +144,7 @@ final class Navigation
             $items[] = $this->item('team.'.$key, $key, route($route, $team->slug), $icon, self::TEAM_GROUPS[$key]);
         }
 
-        return $this->ordered($items);
+        return $this->ordered([...$items, ...$this->communication('messages')]);
     }
 
     /**
@@ -179,7 +189,23 @@ final class Navigation
             }
         }
 
-        return $this->ordered($items);
+        return $this->ordered([...$items, ...$this->communication('communication')]);
+    }
+
+    /**
+     * @return list<array{key: string, label: string, href: string, icon: string, group: string, groupLabel: string}>
+     */
+    private function communication(string $group): array
+    {
+        $items = [];
+
+        foreach (self::COMMUNICATION_ITEMS as [$key, $route, $icon]) {
+            if (Route::has($route)) {
+                $items[] = $this->item('communication.'.$key, $key, route($route), $icon, $group);
+            }
+        }
+
+        return $items;
     }
 
     /**

@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Gate;
  */
 class SponsorLogoRequest extends FormRequest
 {
+    /**
+     * @var list<string>
+     */
+    public const array FILE_RULES = ['image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=64,min_height=64'];
+
     public function authorize(): bool
     {
         return Gate::allows('edit-finance');
@@ -23,7 +28,7 @@ class SponsorLogoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'logo' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=64,min_height=64'],
+            'logo' => ['required', ...self::FILE_RULES],
         ];
     }
 }

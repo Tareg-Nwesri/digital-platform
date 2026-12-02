@@ -1,0 +1,1 @@
+import{$ as e,ct as t,ot as n,qt as r,z as i}from"./dist-jVGu4_vM.js";import{t as a}from"./PublicHead-BuuyRleg.js";import{t as o}from"./QuestionsPage-tY0gedqy.js";var s=t({__name:`Privacy`,props:{meta:{}},setup(t){return(s,c)=>(r(),e(i,null,[n(a,{meta:t.meta},null,8,[`meta`]),n(o,{kind:`privacy`})],64))}});export{s as default};

@@ -37,6 +37,11 @@ declare module '@inertiajs/core' {
                 group: string;
                 groupLabel: string;
             }[];
+            inbox: {
+                messages: number;
+                announcements: number;
+                banner: { id: number; title: string; body: string } | null;
+            } | null;
             [key: string]: unknown;
         };
     }

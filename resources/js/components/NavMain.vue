@@ -5,10 +5,12 @@ import {
     SidebarGroup,
     SidebarGroupLabel,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { formatNumber } from '@/lib/i18n';
 import { toUrl } from '@/lib/utils';
 import type { NavGroup } from '@/types';
 
@@ -84,6 +86,14 @@ const activeHref = computed<string | null>(() => {
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>
+                <SidebarMenuBadge
+                    v-if="item.badge"
+                    class="bg-primary text-primary-foreground"
+                    :data-test="`nav-badge-${item.title}`"
+                >
+                    {{ formatNumber(item.badge > 99 ? 99 : item.badge)
+                    }}{{ item.badge > 99 ? '+' : '' }}
+                </SidebarMenuBadge>
             </SidebarMenuItem>
         </SidebarMenu>
     </SidebarGroup>

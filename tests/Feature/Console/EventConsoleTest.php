@@ -370,6 +370,31 @@ it('refuses to restore an entry when the team already has an active one in the c
     expect($withdrawn->fresh()->status)->toBe(RegistrationStatus::Withdrawn);
 });
 
+it('lets only the super admin soft-delete an archived entry', function () {
+    $registration = applyAsTeam();
+    app(RegistrationService::class)->reject($registration, 'No', $this->admin);
+
+    $this->actingAs($this->admin)->delete(route('console.registrations.destroy', $registration))->assertForbidden();
+    $this->actingAs($this->superAdmin)->delete(route('console.registrations.destroy', $registration))->assertRedirect();
+
+    expect(EventRegistration::query()->find($registration->id))->toBeNull()
+        ->and(EventRegistration::withTrashed()->find($registration->id)->trashed())->toBeTrue();
+
+    $this->actingAs($this->superAdmin)
+        ->get(route('console.events.show', $this->event))
+        ->assertInertia(fn (Assert $page) => $page->has('registrations', 0)->where('can.deleteEntries', true));
+});
+
+it('refuses to delete an entry that is still active', function () {
+    $registration = applyAsTeam();
+
+    $this->actingAs($this->superAdmin)
+        ->delete(route('console.registrations.destroy', $registration))
+        ->assertSessionHasErrors('registration');
+
+    expect($registration->fresh()->trashed())->toBeFalse();
+});
+
 it('exports the active entries or the archive', function () {
     $active = applyAsTeam();
 

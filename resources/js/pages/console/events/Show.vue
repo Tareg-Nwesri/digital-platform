@@ -68,7 +68,12 @@ const props = defineProps<{
     categories: Category[];
     registrations: (Registration & { result: ResultRow })[];
     invitations: { id: number; name: string; slug: string }[];
-    can: { edit: boolean; review: boolean; delete: boolean };
+    can: {
+        edit: boolean;
+        review: boolean;
+        delete: boolean;
+        deleteEntries: boolean;
+    };
     editableDepartments: Option[];
     visibilities: string[];
     teamOptions: { id: number; name: string }[];

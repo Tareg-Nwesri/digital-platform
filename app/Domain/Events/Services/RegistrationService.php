@@ -229,6 +229,25 @@ final class RegistrationService
     }
 
     /**
+     * Soft-delete an archived (rejected or withdrawn) entry. It leaves the
+     * archive but stays in the database.
+     */
+    public function delete(EventRegistration $registration, User $by): void
+    {
+        DB::transaction(function () use ($registration, $by): void {
+            $registration = $this->refresh($registration);
+
+            if ($registration->status->isActive()) {
+                throw DomainRuleViolation::with(['registration' => __('events.errors.not_archived')]);
+            }
+
+            $registration->delete();
+
+            $this->log($registration, $by, 'registration.deleted');
+        });
+    }
+
+    /**
      * Approve the waitlisted entry with the lowest position that still passes
      * the rules and fits the event and category capacity.
      */

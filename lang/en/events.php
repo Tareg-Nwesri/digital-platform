@@ -64,6 +64,7 @@ return [
         'promoted' => ':team moved up from the waitlist.',
         'nothing_to_promote' => 'No waitlisted entry can be approved right now.',
         'restored' => 'The entry was restored as pending.',
+        'deleted' => 'The entry was deleted.',
         'results_saved' => 'Results saved.',
         'results_published' => 'Results are now published.',
     ],

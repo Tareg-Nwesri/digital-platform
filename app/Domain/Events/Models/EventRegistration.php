@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
@@ -32,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $override_violations
  * @property int|null $waitlist_position
  * @property Carbon|null $withdrawn_at
+ * @property Carbon|null $deleted_at
  * @property-read Event $event
  * @property-read EventCategory $category
  * @property-read Team $team
@@ -43,6 +45,7 @@ use Illuminate\Support\Carbon;
 class EventRegistration extends Model
 {
     use HasStatusTransitions;
+    use SoftDeletes;
 
     /**
      * @return array<string, string>

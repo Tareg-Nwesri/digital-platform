@@ -295,6 +295,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist');
             Route::post('withdraw', [EventRegistrationController::class, 'withdraw'])->name('withdraw');
             Route::post('restore', [EventRegistrationController::class, 'restore'])->name('restore');
+            Route::delete('/', [EventRegistrationController::class, 'destroy'])->name('destroy');
             Route::post('details', [EventRegistrationController::class, 'update'])->name('update');
         });
 

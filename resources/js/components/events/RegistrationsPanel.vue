@@ -2,7 +2,14 @@
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { ArchiveRestore, ArrowUp, Download, Pencil, Plus } from '@lucide/vue';
+import {
+    ArchiveRestore,
+    ArrowUp,
+    Download,
+    Pencil,
+    Plus,
+    Trash2,
+} from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import AddTeamDialog from '@/components/events/AddTeamDialog.vue';
@@ -26,6 +33,7 @@ import { exportMethod } from '@/routes/console/events/registrations';
 import { promote } from '@/routes/console/events/waitlist';
 import {
     approve,
+    destroy,
     reject,
     restore,
     waitlist,
@@ -75,7 +83,7 @@ const props = defineProps<{
         role: string | null;
         birthdate: string | null;
     }[];
-    can: { edit: boolean; review: boolean };
+    can: { edit: boolean; review: boolean; deleteEntries?: boolean };
     acceptsEntries: boolean;
 }>();
 
@@ -197,6 +205,16 @@ function withdrawEntry(registration: Registration): void {
 
 function restoreEntry(registration: Registration): void {
     router.post(restore(registration.id).url, {}, options);
+}
+
+function deleteEntry(registration: Registration): void {
+    const question = trans(
+        'Delete this entry from the archive? It can be recovered from the database.',
+    );
+
+    if (window.confirm(question)) {
+        router.delete(destroy(registration.id).url, options);
+    }
 }
 
 /** The export follows the list on screen: the view and both filters. */
@@ -553,6 +571,21 @@ const statuses = computed(() =>
                                 >
                                     <ArchiveRestore class="size-3.5" />
                                     {{ $t('Restore') }}
+                                </Button>
+                                <Button
+                                    v-if="
+                                        can.deleteEntries &&
+                                        isArchived(registration)
+                                    "
+                                    size="sm"
+                                    variant="ghost"
+                                    class="text-destructive"
+                                    :disabled="processing"
+                                    :data-test="`delete-${registration.id}`"
+                                    @click="deleteEntry(registration)"
+                                >
+                                    <Trash2 class="size-3.5" />
+                                    {{ $t('Delete') }}
                                 </Button>
                             </div>
                         </td>

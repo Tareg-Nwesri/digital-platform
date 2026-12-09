@@ -100,6 +100,18 @@ class EventRegistrationController extends Controller
     }
 
     /**
+     * Only the super admin may delete an entry, and only from the archive.
+     */
+    public function destroy(Request $request, EventRegistration $registration): RedirectResponse
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403);
+
+        $this->registrations->delete($registration, $request->user());
+
+        return $this->done('deleted');
+    }
+
+    /**
      * The event's entries as CSV or Excel. `view` picks the active list
      * (default) or the archive; `status` and `category` narrow it like the page.
      */

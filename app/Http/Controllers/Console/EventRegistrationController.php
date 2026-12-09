@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Console;
 
+use App\Domain\Events\Enums\RegistrationSource;
 use App\Domain\Events\Enums\RegistrationStatus;
 use App\Domain\Events\Models\Event;
 use App\Domain\Events\Models\EventCategory;
@@ -9,14 +10,18 @@ use App\Domain\Events\Models\EventRegistration;
 use App\Domain\Events\Services\GuestRegistrationService;
 use App\Domain\Events\Services\RegistrationService;
 use App\Domain\Teams\Models\Team;
+use App\Domain\Teams\Services\TeamMemberService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Console\AddEventTeamRequest;
 use App\Http\Requests\Console\ApproveRegistrationRequest;
 use App\Http\Requests\Console\RejectRegistrationRequest;
 use App\Http\Requests\Console\UpdateGuestEntryRequest;
+use App\Models\User;
+use App\Support\Tables\TableExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Organiser decisions on event entries (LLD 06 §7).
@@ -83,6 +88,68 @@ class EventRegistrationController extends Controller
         $this->registrations->withdraw($registration, $request->user(), byOrganiser: true);
 
         return $this->done('withdrawn');
+    }
+
+    public function restore(Request $request, EventRegistration $registration): RedirectResponse
+    {
+        $this->authorize('review', $registration->event);
+
+        $this->registrations->restore($registration, $request->user());
+
+        return $this->done('restored');
+    }
+
+    /**
+     * The event's entries as CSV or Excel. `view` picks the active list
+     * (default) or the archive; `status` and `category` narrow it like the page.
+     */
+    public function export(Request $request, Event $event, TeamMemberService $members): BinaryFileResponse
+    {
+        $this->authorize('view', $event);
+
+        $archived = $request->query('view') === 'archived';
+        $status = RegistrationStatus::tryFrom((string) $request->query('status'));
+        $categoryId = $request->integer('category');
+
+        $rows = $event->registrations()
+            ->with(['team', 'category', 'members', 'robots'])
+            ->when($archived, fn ($query) => $query->whereNotIn('status', RegistrationStatus::active()))
+            ->when(! $archived, fn ($query) => $query->whereIn('status', RegistrationStatus::active()))
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
+            ->orderBy('id')
+            ->get()
+            ->map(function (EventRegistration $registration) use ($members): array {
+                $captain = $registration->source === RegistrationSource::Public ? $members->captain($registration->team) : null;
+                $names = $registration->members_snapshot !== null
+                    ? array_column($registration->members_snapshot, 'name')
+                    : $registration->members->map(fn (User $member): string => (string) $member->name)->all();
+
+                return [
+                    $registration->team->name,
+                    (string) $registration->category->localized('name'),
+                    $registration->status->label(),
+                    $registration->source->value,
+                    $registration->team->location,
+                    $captain?->name,
+                    $captain?->phone,
+                    $captain?->email,
+                    implode(', ', $registration->robots->pluck('name')->all()),
+                    implode(', ', $names),
+                    count($names),
+                    $registration->waitlist_position,
+                    $registration->decision_note,
+                    $registration->created_at?->toDateString(),
+                ];
+            })
+            ->all();
+
+        $basename = sprintf('%s-entries%s-%s', $event->slug, $archived ? '-archived' : '', now()->toDateString());
+
+        return TableExport::download((string) $request->query('format', 'csv'), $basename, [
+            'team', 'category', 'status', 'source', 'city', 'contact_name', 'contact_phone', 'contact_email',
+            'robots', 'members', 'members_count', 'waitlist_position', 'decision_note', 'registered_at',
+        ], $rows);
     }
 
     public function promote(Request $request, Event $event): RedirectResponse

@@ -189,6 +189,46 @@ final class RegistrationService
     }
 
     /**
+     * Bring a rejected or withdrawn entry back from the archive as pending,
+     * so the organisers can decide on it again.
+     */
+    public function restore(EventRegistration $registration, User $by): EventRegistration
+    {
+        return DB::transaction(function () use ($registration, $by): EventRegistration {
+            $this->lock($registration->event);
+            $registration = $this->refresh($registration);
+
+            if ($registration->status->isActive()) {
+                throw DomainRuleViolation::with(['registration' => __('events.errors.not_archived')]);
+            }
+
+            $hasActiveEntry = EventRegistration::query()
+                ->where('category_id', $registration->category_id)
+                ->where('team_id', $registration->team_id)
+                ->whereKeyNot($registration->getKey())
+                ->whereIn('status', RegistrationStatus::active())
+                ->exists();
+
+            if ($hasActiveEntry) {
+                throw DomainRuleViolation::with(['registration' => __('events.errors.restore_duplicate')]);
+            }
+
+            $registration->transitionTo(RegistrationStatus::Pending);
+            $registration->forceFill([
+                'withdrawn_at' => null,
+                'decision_note' => null,
+                'reviewed_by' => $by->getKey(),
+                'reviewed_at' => now(),
+                'waitlist_position' => null,
+            ])->save();
+
+            $this->log($registration, $by, 'registration.restored');
+
+            return $registration;
+        });
+    }
+
+    /**
      * Approve the waitlisted entry with the lowest position that still passes
      * the rules and fits the event and category capacity.
      */

@@ -175,6 +175,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{event:slug}/invitations', [EventSetupController::class, 'invite'])->name('invitations.store');
             Route::delete('{event:slug}/invitations/{team}', [EventSetupController::class, 'uninvite'])->name('invitations.destroy');
             Route::post('{event:slug}/registrations', [EventRegistrationController::class, 'store'])->name('registrations.store');
+            Route::get('{event:slug}/registrations/export', [EventRegistrationController::class, 'export'])->name('registrations.export');
             Route::post('{event:slug}/waitlist/promote', [EventRegistrationController::class, 'promote'])->name('waitlist.promote');
             Route::put('{event:slug}/results', [EventSetupController::class, 'results'])->name('results');
             Route::post('{event:slug}/results/publish', [EventSetupController::class, 'publishResults'])->name('results.publish');
@@ -293,6 +294,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('reject', [EventRegistrationController::class, 'reject'])->name('reject');
             Route::post('waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist');
             Route::post('withdraw', [EventRegistrationController::class, 'withdraw'])->name('withdraw');
+            Route::post('restore', [EventRegistrationController::class, 'restore'])->name('restore');
             Route::post('details', [EventRegistrationController::class, 'update'])->name('update');
         });
 

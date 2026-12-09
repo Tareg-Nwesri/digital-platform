@@ -346,6 +346,60 @@ it('lets editors withdraw an entry and admins promote from the waitlist', functi
     expect($waiting->fresh()->status)->toBe(RegistrationStatus::Approved);
 });
 
+it('lets admins restore a rejected entry from the archive as pending', function () {
+    $registration = applyAsTeam();
+    app(RegistrationService::class)->reject($registration, 'Missing forms', $this->admin);
+
+    $this->actingAs($this->editor)->post(route('console.registrations.restore', $registration))->assertForbidden();
+    $this->actingAs($this->admin)->post(route('console.registrations.restore', $registration))->assertRedirect();
+
+    expect($registration->fresh())
+        ->status->toBe(RegistrationStatus::Pending)
+        ->decision_note->toBeNull();
+});
+
+it('refuses to restore an entry when the team already has an active one in the category', function () {
+    $withdrawn = applyAsTeam();
+    app(RegistrationService::class)->withdraw($withdrawn, $this->admin, byOrganiser: true);
+    applyAsTeam();
+
+    $this->actingAs($this->admin)
+        ->post(route('console.registrations.restore', $withdrawn))
+        ->assertSessionHasErrors('registration');
+
+    expect($withdrawn->fresh()->status)->toBe(RegistrationStatus::Withdrawn);
+});
+
+it('exports the active entries or the archive', function () {
+    $active = applyAsTeam();
+
+    $other = Team::factory()->create(['name' => 'Owls', 'tier_id' => Tier::query()->where('slug', 'competition')->value('id')]);
+    $captain = User::factory()->create(['birthdate' => '2012-01-01']);
+    app(TeamMemberService::class)->join($other, $captain, TeamRole::Captain);
+    $rejected = app(RegistrationService::class)->apply($this->event, $this->category, $other, [$captain->id], $captain);
+    app(RegistrationService::class)->reject($rejected, 'No', $this->admin);
+
+    $teamsIn = function (array $query): array {
+        $response = $this->actingAs($this->viewer)
+            ->get(route('console.events.registrations.export', ['event' => $this->event, ...$query]))
+            ->assertOk();
+        $lines = array_map('str_getcsv', file($response->getFile()->getPathname(), FILE_IGNORE_NEW_LINES));
+
+        return array_column(array_slice($lines, 1), 0);
+    };
+
+    expect($teamsIn(['format' => 'csv']))->toBe(['Falcons'])
+        ->and($teamsIn(['format' => 'csv', 'view' => 'archived']))->toBe(['Owls']);
+
+    $this->actingAs($this->viewer)
+        ->get(route('console.events.registrations.export', ['event' => $this->event, 'format' => 'xlsx']))
+        ->assertDownload('robot-cup-entries-'.now()->toDateString().'.xlsx');
+
+    $this->actingAs($this->outsider)
+        ->get(route('console.events.registrations.export', $this->event))
+        ->assertForbidden();
+});
+
 it('records results after the event and lets the admin publish them', function () {
     $registration = app(RegistrationService::class)->approve(applyAsTeam(), null, $this->admin);
     $this->event->update(['status' => EventStatus::Finished]);

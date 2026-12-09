@@ -2,7 +2,7 @@
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { ArrowUp, Pencil, Plus } from '@lucide/vue';
+import { ArchiveRestore, ArrowUp, Download, Pencil, Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import AddTeamDialog from '@/components/events/AddTeamDialog.vue';
@@ -22,10 +22,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatNumber } from '@/lib/i18n';
+import { exportMethod } from '@/routes/console/events/registrations';
 import { promote } from '@/routes/console/events/waitlist';
 import {
     approve,
     reject,
+    restore,
     waitlist,
     withdraw,
 } from '@/routes/console/registrations';
@@ -83,6 +85,12 @@ const registrationError = computed(
         (page.props.errors as Record<string, string | undefined>).registration,
 );
 
+/** Rejected and withdrawn entries live in the archive, out of the main list. */
+const archivedStatuses = ['rejected', 'withdrawn'];
+const isArchived = (registration: Registration) =>
+    archivedStatuses.includes(registration.status);
+
+const view = ref<'active' | 'archived'>('active');
 const statusFilter = ref<string>('');
 const categoryFilter = ref<number | ''>('');
 const adding = ref(false);
@@ -104,9 +112,22 @@ const counts = computed(() =>
     }, {}),
 );
 
+const archivedCount = computed(
+    () => props.registrations.filter(isArchived).length,
+);
+const activeCount = computed(
+    () => props.registrations.length - archivedCount.value,
+);
+
+function switchView(next: 'active' | 'archived'): void {
+    view.value = next;
+    statusFilter.value = '';
+}
+
 const visible = computed(() =>
     props.registrations.filter(
         (registration) =>
+            isArchived(registration) === (view.value === 'archived') &&
             (statusFilter.value === '' ||
                 registration.status === statusFilter.value) &&
             (categoryFilter.value === '' ||
@@ -174,6 +195,25 @@ function withdrawEntry(registration: Registration): void {
     }
 }
 
+function restoreEntry(registration: Registration): void {
+    router.post(restore(registration.id).url, {}, options);
+}
+
+/** The export follows the list on screen: the view and both filters. */
+function exportUrl(format: 'csv' | 'xlsx'): string {
+    const query: Record<string, string | number> = { format, view: view.value };
+
+    if (statusFilter.value !== '') {
+        query.status = statusFilter.value;
+    }
+
+    if (categoryFilter.value !== '') {
+        query.category = categoryFilter.value;
+    }
+
+    return exportMethod(props.eventSlug, { query }).url;
+}
+
 function promoteNext(): void {
     router.post(promote(props.eventSlug).url, {}, options);
 }
@@ -188,23 +228,45 @@ const canWithdraw = (registration: Registration) =>
         registration.status,
     );
 
-const statuses = [
-    'pending',
-    'invited',
-    'approved',
-    'waitlisted',
-    'rejected',
-    'withdrawn',
-];
+const statuses = computed(() =>
+    view.value === 'archived'
+        ? archivedStatuses
+        : ['pending', 'invited', 'approved', 'waitlisted'],
+);
 </script>
 
 <template>
     <div class="grid gap-4">
+        <nav class="section-tabs" role="tablist">
+            <button
+                type="button"
+                role="tab"
+                class="section-tab"
+                :aria-selected="view === 'active'"
+                data-test="entries-active"
+                @click="switchView('active')"
+            >
+                {{ $t('Entries') }} ({{ formatNumber(activeCount) }})
+            </button>
+            <button
+                type="button"
+                role="tab"
+                class="section-tab"
+                :aria-selected="view === 'archived'"
+                data-test="entries-archived"
+                @click="switchView('archived')"
+            >
+                {{ $t('Archived entries') }} ({{ formatNumber(archivedCount) }})
+            </button>
+        </nav>
+
         <div class="flex flex-wrap items-center gap-2">
             <FormSelect v-model="statusFilter" :aria-label="$t('Status')">
                 <FormOption value="">
                     {{ $t('All entries') }} ({{
-                        formatNumber(registrations.length)
+                        formatNumber(
+                            view === 'archived' ? archivedCount : activeCount,
+                        )
                     }})
                 </FormOption>
                 <FormOption
@@ -233,7 +295,25 @@ const statuses = [
 
             <div class="ms-auto flex flex-wrap gap-2">
                 <Button
-                    v-if="can.review && hasWaitlist"
+                    as="a"
+                    :href="exportUrl('csv')"
+                    variant="outline"
+                    data-test="export-entries-csv"
+                >
+                    <Download class="size-4" />
+                    {{ $t('CSV') }}
+                </Button>
+                <Button
+                    as="a"
+                    :href="exportUrl('xlsx')"
+                    variant="outline"
+                    data-test="export-entries-xlsx"
+                >
+                    <Download class="size-4" />
+                    {{ $t('Excel') }}
+                </Button>
+                <Button
+                    v-if="view === 'active' && can.review && hasWaitlist"
                     variant="outline"
                     :disabled="processing"
                     data-test="promote-waitlist"
@@ -243,7 +323,12 @@ const statuses = [
                     {{ $t('Promote from waitlist') }}
                 </Button>
                 <Button
-                    v-if="can.edit && acceptsEntries && categories.length > 0"
+                    v-if="
+                        view === 'active' &&
+                        can.edit &&
+                        acceptsEntries &&
+                        categories.length > 0
+                    "
                     data-test="add-team"
                     @click="adding = true"
                 >
@@ -284,7 +369,11 @@ const statuses = [
                             colspan="5"
                             class="px-4 py-8 text-center text-muted-foreground"
                         >
-                            {{ $t('No entries yet.') }}
+                            {{
+                                view === 'archived'
+                                    ? $t('No archived entries.')
+                                    : $t('No entries yet.')
+                            }}
                         </td>
                     </tr>
                     <tr
@@ -453,6 +542,17 @@ const statuses = [
                                     @click="withdrawEntry(registration)"
                                 >
                                     {{ $t('Withdraw') }}
+                                </Button>
+                                <Button
+                                    v-if="can.review && isArchived(registration)"
+                                    size="sm"
+                                    variant="outline"
+                                    :disabled="processing"
+                                    :data-test="`restore-${registration.id}`"
+                                    @click="restoreEntry(registration)"
+                                >
+                                    <ArchiveRestore class="size-3.5" />
+                                    {{ $t('Restore') }}
                                 </Button>
                             </div>
                         </td>

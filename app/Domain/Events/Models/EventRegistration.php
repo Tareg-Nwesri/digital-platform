@@ -70,8 +70,8 @@ class EventRegistration extends Model
             RegistrationStatus::Pending->value => [RegistrationStatus::Approved, RegistrationStatus::Waitlisted, RegistrationStatus::Rejected, RegistrationStatus::Withdrawn],
             RegistrationStatus::Waitlisted->value => [RegistrationStatus::Approved, RegistrationStatus::Withdrawn],
             RegistrationStatus::Approved->value => [RegistrationStatus::Withdrawn],
-            RegistrationStatus::Rejected->value => [],
-            RegistrationStatus::Withdrawn->value => [],
+            RegistrationStatus::Rejected->value => [RegistrationStatus::Pending],
+            RegistrationStatus::Withdrawn->value => [RegistrationStatus::Pending],
         ];
     }
 

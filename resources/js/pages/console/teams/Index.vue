@@ -31,6 +31,7 @@ type TeamRow = {
     id: number;
     slug: string;
     name: string;
+    logo: string | null;
     status: string;
     tier: string;
     department: string | null;
@@ -81,9 +82,28 @@ const columns: ListColumn<TeamRow>[] = [
                 Link,
                 {
                     href: show(row.original.slug).url,
-                    class: 'font-medium text-foreground hover:underline',
+                    class: 'flex items-center gap-3 font-medium text-foreground hover:underline',
                 },
-                () => row.original.name,
+                () => [
+                    h(
+                        'span',
+                        {
+                            class: 'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-xs font-semibold text-muted-foreground',
+                            'aria-hidden': 'true',
+                            'data-test': 'team-logo',
+                        },
+                        row.original.logo
+                            ? h('img', {
+                                  src: row.original.logo,
+                                  alt: '',
+                                  loading: 'lazy',
+                                  decoding: 'async',
+                                  class: 'size-full object-contain',
+                              })
+                            : row.original.name.charAt(0).toUpperCase(),
+                    ),
+                    h('span', row.original.name),
+                ],
             ),
     },
     {

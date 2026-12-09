@@ -85,6 +85,7 @@ describe('the team list', function () {
                     'id' => $this->falcons->getKey(),
                     'slug' => 'falcons',
                     'name' => 'Falcons',
+                    'logo' => null,
                     'status' => 'active',
                     'tier' => 'Starter',
                     'department' => 'Events',
@@ -107,6 +108,17 @@ describe('the team list', function () {
         'events department' => [['filter' => ['department' => 'events']], ['falcons']],
         'search' => [['q' => 'haw'], ['hawks']],
     ]);
+
+    it('gives each row its team logo', function () {
+        Storage::fake('public');
+        $this->falcons->addMedia(UploadedFile::fake()->image('logo.png', 400, 400))->toMediaCollection('logo');
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('console.teams.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('teams.data', fn ($rows) => collect($rows)->firstWhere('slug', 'falcons')['logo'] === $this->falcons->fresh()->logoUrl()
+                    && collect($rows)->firstWhere('slug', 'hawks')['logo'] === null));
+    });
 
     it('limits staff to the teams their departments supervise', function () {
         $this->actingAs($this->viewer)

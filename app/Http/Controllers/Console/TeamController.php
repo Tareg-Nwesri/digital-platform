@@ -47,10 +47,11 @@ class TeamController extends Controller
 
         $user = $request->user();
 
-        $teams = $this->teamsTable($request)->paginate(fn (Team $team): array => [
+        $teams = $this->teamsTable($request, withLogos: true)->paginate(fn (Team $team): array => [
             'id' => $team->getKey(),
             'slug' => $team->slug,
             'name' => $team->name,
+            'logo' => $team->logoUrl(),
             'status' => $team->status->value,
             'tier' => $team->tier->localized('name'),
             'department' => $team->department?->localized('name'),
@@ -97,9 +98,11 @@ class TeamController extends Controller
         ], $rows);
     }
 
-    private function teamsTable(Request $request): TableQuery
+    private function teamsTable(Request $request, bool $withLogos = false): TableQuery
     {
-        return TableQuery::for($this->visibleTeams($request->user())->with(['tier', 'department'])->withCount('members'), $request)
+        $query = $this->visibleTeams($request->user())->with($withLogos ? ['tier', 'department', 'media'] : ['tier', 'department'])->withCount('members');
+
+        return TableQuery::for($query, $request)
             ->searchable(['name', 'slug', 'location'])
             ->sortable(['name', 'members_count', 'created_at'], default: 'name')
             ->filters([

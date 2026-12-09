@@ -174,6 +174,23 @@ describe('exporting the team list', function () {
 
     it('is closed to people without teams.view anywhere', function () {
         $this->actingAs(User::factory()->create())->get(route('console.teams.export'))->assertForbidden();
+        $this->actingAs(User::factory()->create())->get(route('console.teams.logos'))->assertForbidden();
+    });
+
+    it('downloads the logos of the listed teams as a ZIP named by slug', function () {
+        Storage::fake('public');
+        $this->falcons->addMedia(UploadedFile::fake()->image('anything.png', 300, 300))->toMediaCollection('logo');
+
+        $response = $this->actingAs($this->superAdmin)
+            ->get(route('console.teams.logos'))
+            ->assertOk()
+            ->assertDownload('team-logos-'.now()->toDateString().'.zip');
+
+        $zip = new ZipArchive;
+        $zip->open($response->getFile()->getPathname());
+        $names = array_map(fn (int $index): string => $zip->getNameIndex($index), range(0, $zip->numFiles - 1));
+
+        expect($names)->toBe(['falcons.png']);
     });
 });
 

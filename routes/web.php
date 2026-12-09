@@ -151,6 +151,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [TeamController::class, 'index'])->name('index');
             Route::post('/', [TeamController::class, 'store'])->name('store');
             Route::get('export', [TeamController::class, 'export'])->name('export');
+            Route::get('logos', [TeamController::class, 'logos'])->name('logos');
             Route::get('{team:slug}', [TeamController::class, 'show'])->name('show');
             Route::patch('{team:slug}', [TeamController::class, 'update'])->name('update');
             Route::post('{team:slug}/logo', [TeamController::class, 'logo'])->name('logo');
@@ -176,6 +177,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('{event:slug}/invitations/{team}', [EventSetupController::class, 'uninvite'])->name('invitations.destroy');
             Route::post('{event:slug}/registrations', [EventRegistrationController::class, 'store'])->name('registrations.store');
             Route::get('{event:slug}/registrations/export', [EventRegistrationController::class, 'export'])->name('registrations.export');
+            Route::get('{event:slug}/registrations/logos', [EventRegistrationController::class, 'logos'])->name('registrations.logos');
             Route::post('{event:slug}/waitlist/promote', [EventRegistrationController::class, 'promote'])->name('waitlist.promote');
             Route::put('{event:slug}/results', [EventSetupController::class, 'results'])->name('results');
             Route::post('{event:slug}/results/publish', [EventSetupController::class, 'publishResults'])->name('results.publish');

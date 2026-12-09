@@ -17,7 +17,9 @@ use App\Domain\Teams\Services\TeamMemberService;
 use App\Models\User;
 use Database\Seeders\PermissionCatalogueSeeder;
 use Database\Seeders\TierSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -393,6 +395,29 @@ it('refuses to delete an entry that is still active', function () {
         ->assertSessionHasErrors('registration');
 
     expect($registration->fresh()->trashed())->toBeFalse();
+});
+
+it('downloads the logos of the listed entries as a ZIP', function () {
+    Storage::fake('public');
+    $this->team->addMedia(UploadedFile::fake()->image('logo.jpg', 300, 300))->toMediaCollection('logo');
+    applyAsTeam();
+
+    $download = function (array $query) {
+        $response = $this->actingAs($this->viewer)
+            ->get(route('console.events.registrations.logos', ['event' => $this->event, ...$query]))
+            ->assertOk();
+        $zip = new ZipArchive;
+        $zip->open($response->getFile()->getPathname());
+
+        return array_map(fn (int $index): string => $zip->getNameIndex($index), range(0, $zip->numFiles - 1));
+    };
+
+    expect($download([]))->toBe([$this->team->slug.'.jpg'])
+        ->and($download(['view' => 'archived']))->toBe(['README.txt']);
+
+    $this->actingAs($this->outsider)
+        ->get(route('console.events.registrations.logos', $this->event))
+        ->assertForbidden();
 });
 
 it('exports the active entries or the archive', function () {

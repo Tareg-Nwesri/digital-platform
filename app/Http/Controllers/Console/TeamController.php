@@ -19,6 +19,7 @@ use App\Http\Requests\Console\TeamLogoRequest;
 use App\Http\Requests\Console\UpdateTeamRequest;
 use App\Models\User;
 use App\Support\Activity\ActivityLabel;
+use App\Support\Tables\LogoArchive;
 use App\Support\Tables\TableExport;
 use App\Support\Tables\TableQuery;
 use Illuminate\Contracts\Database\Eloquent\Builder;
@@ -96,6 +97,16 @@ class TeamController extends Controller
         return TableExport::download($format, 'teams-'.now()->toDateString(), [
             'name', 'slug', 'status', 'tier', 'department', 'location', 'members', 'members_limit', 'created_at',
         ], $rows);
+    }
+
+    /**
+     * The logos of the teams on the list, honouring its search, filters and sort, as one ZIP.
+     */
+    public function logos(Request $request): BinaryFileResponse
+    {
+        $this->authorize('viewAny', Team::class);
+
+        return LogoArchive::download($this->teamsTable($request, withLogos: true)->all(), 'team-logos-'.now()->toDateString());
     }
 
     private function teamsTable(Request $request, bool $withLogos = false): TableQuery

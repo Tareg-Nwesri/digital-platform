@@ -17,7 +17,9 @@ use App\Http\Requests\Console\ApproveRegistrationRequest;
 use App\Http\Requests\Console\RejectRegistrationRequest;
 use App\Http\Requests\Console\UpdateGuestEntryRequest;
 use App\Models\User;
+use App\Support\Tables\LogoArchive;
 use App\Support\Tables\TableExport;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -120,15 +122,9 @@ class EventRegistrationController extends Controller
         $this->authorize('view', $event);
 
         $archived = $request->query('view') === 'archived';
-        $status = RegistrationStatus::tryFrom((string) $request->query('status'));
-        $categoryId = $request->integer('category');
 
-        $rows = $event->registrations()
+        $rows = $this->listed($request, $event)
             ->with(['team', 'category', 'members', 'robots'])
-            ->when($archived, fn ($query) => $query->whereNotIn('status', RegistrationStatus::active()))
-            ->when(! $archived, fn ($query) => $query->whereIn('status', RegistrationStatus::active()))
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
-            ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
             ->orderBy('id')
             ->get()
             ->map(function (EventRegistration $registration) use ($members): array {
@@ -162,6 +158,38 @@ class EventRegistrationController extends Controller
             'team', 'category', 'status', 'source', 'city', 'contact_name', 'contact_phone', 'contact_email',
             'robots', 'members', 'members_count', 'waitlist_position', 'decision_note', 'registered_at',
         ], $rows);
+    }
+
+    /**
+     * The logos of the teams on the list on screen, as one ZIP.
+     */
+    public function logos(Request $request, Event $event): BinaryFileResponse
+    {
+        $this->authorize('view', $event);
+
+        $teams = $this->listed($request, $event)->with('team.media')->orderBy('id')->get()->pluck('team');
+        $archived = $request->query('view') === 'archived';
+
+        return LogoArchive::download($teams, sprintf('%s-logos%s', $event->slug, $archived ? '-archived' : ''));
+    }
+
+    /**
+     * The entries the page lists for the query: `view` (active or archived),
+     * then the optional `status` and `category` filters.
+     *
+     * @return HasMany<EventRegistration, Event>
+     */
+    private function listed(Request $request, Event $event): HasMany
+    {
+        $archived = $request->query('view') === 'archived';
+        $status = RegistrationStatus::tryFrom((string) $request->query('status'));
+        $categoryId = $request->integer('category');
+
+        return $event->registrations()
+            ->when($archived, fn ($query) => $query->whereNotIn('status', RegistrationStatus::active()))
+            ->when(! $archived, fn ($query) => $query->whereIn('status', RegistrationStatus::active()))
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId));
     }
 
     public function promote(Request $request, Event $event): RedirectResponse

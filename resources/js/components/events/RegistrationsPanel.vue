@@ -6,6 +6,7 @@ import {
     ArchiveRestore,
     ArrowUp,
     Download,
+    Images,
     Pencil,
     Plus,
     Trash2,
@@ -29,7 +30,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatNumber } from '@/lib/i18n';
-import { exportMethod } from '@/routes/console/events/registrations';
+import { exportMethod, logos } from '@/routes/console/events/registrations';
 import { promote } from '@/routes/console/events/waitlist';
 import {
     approve,
@@ -218,8 +219,8 @@ function deleteEntry(registration: Registration): void {
 }
 
 /** The export follows the list on screen: the view and both filters. */
-function exportUrl(format: 'csv' | 'xlsx'): string {
-    const query: Record<string, string | number> = { format, view: view.value };
+function listQuery(): Record<string, string | number> {
+    const query: Record<string, string | number> = { view: view.value };
 
     if (statusFilter.value !== '') {
         query.status = statusFilter.value;
@@ -229,8 +230,17 @@ function exportUrl(format: 'csv' | 'xlsx'): string {
         query.category = categoryFilter.value;
     }
 
-    return exportMethod(props.eventSlug, { query }).url;
+    return query;
 }
+
+function exportUrl(format: 'csv' | 'xlsx'): string {
+    return exportMethod(props.eventSlug, { query: { ...listQuery(), format } })
+        .url;
+}
+
+const logosUrl = computed(
+    () => logos(props.eventSlug, { query: listQuery() }).url,
+);
 
 function promoteNext(): void {
     router.post(promote(props.eventSlug).url, {}, options);
@@ -329,6 +339,15 @@ const statuses = computed(() =>
                 >
                     <Download class="size-4" />
                     {{ $t('Excel') }}
+                </Button>
+                <Button
+                    as="a"
+                    :href="logosUrl"
+                    variant="outline"
+                    data-test="download-entry-logos"
+                >
+                    <Images class="size-4" />
+                    {{ $t('Logos') }}
                 </Button>
                 <Button
                     v-if="view === 'active' && can.review && hasWaitlist"

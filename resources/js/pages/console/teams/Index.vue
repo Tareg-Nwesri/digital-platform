@@ -3,7 +3,7 @@ import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import ImageUpload from '@/components/forms/ImageUpload.vue';
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import { Download, Plus } from '@lucide/vue';
+import { Download, Images, Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { h, ref } from 'vue';
 import TeamStatusBadge from '@/components/app/TeamStatusBadge.vue';
@@ -24,7 +24,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate, formatNumber, isolateLtr } from '@/lib/i18n';
 import { dashboard } from '@/routes/console';
-import { exportMethod, index, show, store } from '@/routes/console/teams';
+import {
+    exportMethod,
+    index,
+    logos,
+    show,
+    store,
+} from '@/routes/console/teams';
 import type { ListColumn, TableResult } from '@/types/table';
 
 type TeamRow = {
@@ -63,13 +69,23 @@ const creating = ref(false);
 const page = usePage();
 
 /** The export keeps the list's current search, filters and sort. */
-function exportUrl(format: 'csv' | 'xlsx'): string {
+function listParams(): URLSearchParams {
     const params = new URLSearchParams(page.url.split('?')[1] ?? '');
     params.delete('page');
     params.delete('per_page');
+
+    return params;
+}
+
+function exportUrl(format: 'csv' | 'xlsx'): string {
+    const params = listParams();
     params.set('format', format);
 
     return `${exportMethod().url}?${params.toString()}`;
+}
+
+function logosUrl(): string {
+    return `${logos().url}?${listParams().toString()}`;
 }
 
 const columns: ListColumn<TeamRow>[] = [
@@ -246,6 +262,15 @@ const columns: ListColumn<TeamRow>[] = [
                 >
                     <Download class="size-4" />
                     {{ $t('Excel') }}
+                </Button>
+                <Button
+                    as="a"
+                    :href="logosUrl()"
+                    variant="outline"
+                    data-test="download-logos"
+                >
+                    <Images class="size-4" />
+                    {{ $t('Logos') }}
                 </Button>
                 <Dialog v-if="can.create" v-model:open="creating">
                     <DialogTrigger as-child>

@@ -19,6 +19,7 @@ use App\Http\Requests\Console\TeamLogoRequest;
 use App\Http\Requests\Console\UpdateTeamRequest;
 use App\Models\User;
 use App\Support\Activity\ActivityLabel;
+use App\Support\Tables\TableExport;
 use App\Support\Tables\TableQuery;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * LLD 03 §7–9: the teams area of the organisation console.
@@ -45,25 +47,17 @@ class TeamController extends Controller
 
         $user = $request->user();
 
-        $teams = TableQuery::for($this->visibleTeams($user)->with(['tier', 'department'])->withCount('members'), $request)
-            ->searchable(['name', 'slug', 'location'])
-            ->sortable(['name', 'members_count', 'created_at'], default: 'name')
-            ->filters([
-                'status' => fn (Builder $query, mixed $value) => $query->where('status', (string) $value),
-                'tier' => fn (Builder $query, mixed $value) => $query->whereHas('tier', fn ($tier) => $tier->where('slug', (string) $value)),
-                'department' => fn (Builder $query, mixed $value) => $query->whereHas('department', fn ($department) => $department->where('slug', (string) $value)),
-            ])
-            ->paginate(fn (Team $team): array => [
-                'id' => $team->getKey(),
-                'slug' => $team->slug,
-                'name' => $team->name,
-                'status' => $team->status->value,
-                'tier' => $team->tier->localized('name'),
-                'department' => $team->department?->localized('name'),
-                'members' => (int) $team->members_count,
-                'membersLimit' => $this->features->value($team, TeamFeature::MembersMax),
-                'createdAt' => $team->created_at?->toIso8601String(),
-            ]);
+        $teams = $this->teamsTable($request)->paginate(fn (Team $team): array => [
+            'id' => $team->getKey(),
+            'slug' => $team->slug,
+            'name' => $team->name,
+            'status' => $team->status->value,
+            'tier' => $team->tier->localized('name'),
+            'department' => $team->department?->localized('name'),
+            'members' => (int) $team->members_count,
+            'membersLimit' => $this->features->value($team, TeamFeature::MembersMax),
+            'createdAt' => $team->created_at?->toIso8601String(),
+        ]);
 
         return Inertia::render('console/teams/Index', [
             'teams' => $teams,
@@ -75,6 +69,44 @@ class TeamController extends Controller
             'editableDepartments' => $this->departmentOptions($user, 'teams.edit'),
             'can' => ['create' => $user->can('create', Team::class), 'unsupervised' => $user->isSuperAdmin()],
         ]);
+    }
+
+    /**
+     * The teams list as CSV or Excel, honouring the list's search, filters and sort.
+     */
+    public function export(Request $request): BinaryFileResponse
+    {
+        $this->authorize('viewAny', Team::class);
+
+        $format = (string) $request->query('format', 'csv');
+
+        $rows = $this->teamsTable($request)->all(fn (Team $team): array => [
+            $team->name,
+            $team->slug,
+            $team->status->value,
+            (string) $team->tier->localized('name'),
+            $team->department !== null ? (string) $team->department->localized('name') : null,
+            $team->location,
+            (int) $team->members_count,
+            $this->features->value($team, TeamFeature::MembersMax),
+            $team->created_at?->toDateString(),
+        ]);
+
+        return TableExport::download($format, 'teams-'.now()->toDateString(), [
+            'name', 'slug', 'status', 'tier', 'department', 'location', 'members', 'members_limit', 'created_at',
+        ], $rows);
+    }
+
+    private function teamsTable(Request $request): TableQuery
+    {
+        return TableQuery::for($this->visibleTeams($request->user())->with(['tier', 'department'])->withCount('members'), $request)
+            ->searchable(['name', 'slug', 'location'])
+            ->sortable(['name', 'members_count', 'created_at'], default: 'name')
+            ->filters([
+                'status' => fn (Builder $query, mixed $value) => $query->where('status', (string) $value),
+                'tier' => fn (Builder $query, mixed $value) => $query->whereHas('tier', fn ($tier) => $tier->where('slug', (string) $value)),
+                'department' => fn (Builder $query, mixed $value) => $query->whereHas('department', fn ($department) => $department->where('slug', (string) $value)),
+            ]);
     }
 
     public function store(StoreTeamRequest $request, TeamService $teams, InvitationService $invitations): RedirectResponse

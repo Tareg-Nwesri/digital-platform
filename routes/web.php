@@ -150,6 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('teams')->name('teams.')->middleware('workspace:platform')->group(function () {
             Route::get('/', [TeamController::class, 'index'])->name('index');
             Route::post('/', [TeamController::class, 'store'])->name('store');
+            Route::get('export', [TeamController::class, 'export'])->name('export');
             Route::get('{team:slug}', [TeamController::class, 'show'])->name('show');
             Route::patch('{team:slug}', [TeamController::class, 'update'])->name('update');
             Route::post('{team:slug}/logo', [TeamController::class, 'logo'])->name('logo');

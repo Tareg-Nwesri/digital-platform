@@ -132,6 +132,39 @@ describe('the team list', function () {
     });
 });
 
+describe('exporting the team list', function () {
+    it('downloads the filtered list as CSV', function () {
+        $response = $this->actingAs($this->superAdmin)
+            ->get(route('console.teams.export', ['format' => 'csv', 'filter' => ['tier' => 'starter']]))
+            ->assertOk()
+            ->assertDownload('teams-'.now()->toDateString().'.csv');
+
+        $lines = array_map('str_getcsv', file($response->getFile()->getPathname(), FILE_IGNORE_NEW_LINES));
+
+        expect($lines[0])->toBe(["\u{FEFF}name", 'slug', 'status', 'tier', 'department', 'location', 'members', 'members_limit', 'created_at'])
+            ->and(array_column(array_slice($lines, 1), 1))->toBe(['falcons', 'lone-wolves']);
+    });
+
+    it('downloads the list as an Excel workbook', function () {
+        $this->actingAs($this->superAdmin)
+            ->get(route('console.teams.export', ['format' => 'xlsx']))
+            ->assertOk()
+            ->assertDownload('teams-'.now()->toDateString().'.xlsx');
+    });
+
+    it('only exports the teams the viewer may see', function () {
+        $response = $this->actingAs($this->viewer)->get(route('console.teams.export', ['format' => 'csv']))->assertOk();
+
+        $lines = array_map('str_getcsv', file($response->getFile()->getPathname(), FILE_IGNORE_NEW_LINES));
+
+        expect(array_column(array_slice($lines, 1), 1))->toBe(['falcons']);
+    });
+
+    it('is closed to people without teams.view anywhere', function () {
+        $this->actingAs(User::factory()->create())->get(route('console.teams.export'))->assertForbidden();
+    });
+});
+
 describe('creating a team', function () {
     it('lets the super admin create an active team and invite its captain', function () {
         Notification::fake();

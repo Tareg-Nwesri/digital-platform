@@ -92,6 +92,48 @@ final class TableQuery
     public function paginate(?Closure $transform = null): array
     {
         $state = $this->state();
+        $query = $this->applied($state);
+
+        $paginator = $query->orderBy($query->getModel()->getQualifiedKeyName())
+
+            ->paginate($state['per_page'], ['*'], 'page', max(1, (int) $this->request->query('page', 1)))
+            ->appends($this->request->query());
+
+        $items = $paginator->getCollection();
+
+        return [
+            'data' => ($transform !== null ? $items->map($transform) : $items)->values()->all(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
+            'query' => $state,
+        ];
+    }
+
+    /**
+     * Every row matching the current search, filters and sort, unpaginated (for exports).
+     *
+     * @param  (Closure(Model): array<string, mixed>)|null  $transform
+     * @return list<mixed>
+     */
+    public function all(?Closure $transform = null): array
+    {
+        $query = $this->applied($this->state());
+        $items = $query->orderBy($query->getModel()->getQualifiedKeyName())->get();
+
+        return ($transform !== null ? $items->map($transform) : $items)->values()->all();
+    }
+
+    /**
+     * @param  array{q: string, sort: string|null, direction: string, per_page: int, filter: array<string, mixed>}  $state
+     */
+    private function applied(array $state): Builder
+    {
         $query = $this->query;
 
         if ($state['q'] !== '' && $this->searchable !== []) {
@@ -110,24 +152,7 @@ final class TableQuery
             $query->orderBy($state['sort'], $state['direction']);
         }
 
-        $paginator = $query->orderBy($query->getModel()->getQualifiedKeyName())
-            ->paginate($state['per_page'], ['*'], 'page', max(1, (int) $this->request->query('page', 1)))
-            ->appends($this->request->query());
-
-        $items = $paginator->getCollection();
-
-        return [
-            'data' => ($transform !== null ? $items->map($transform) : $items)->values()->all(),
-            'meta' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-                'from' => $paginator->firstItem(),
-                'to' => $paginator->lastItem(),
-            ],
-            'query' => $state,
-        ];
+        return $query;
     }
 
     /**

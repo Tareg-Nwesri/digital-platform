@@ -2,8 +2,8 @@
 import FormOption from '@/components/forms/FormOption.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import ImageUpload from '@/components/forms/ImageUpload.vue';
-import { Form, Head, Link } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { Download, Plus } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { h, ref } from 'vue';
 import TeamStatusBadge from '@/components/app/TeamStatusBadge.vue';
@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate, formatNumber, isolateLtr } from '@/lib/i18n';
 import { dashboard } from '@/routes/console';
-import { index, show, store } from '@/routes/console/teams';
+import { exportMethod, index, show, store } from '@/routes/console/teams';
 import type { ListColumn, TableResult } from '@/types/table';
 
 type TeamRow = {
@@ -58,6 +58,18 @@ defineProps<{
 }>();
 
 const creating = ref(false);
+
+const page = usePage();
+
+/** The export keeps the list's current search, filters and sort. */
+function exportUrl(format: 'csv' | 'xlsx'): string {
+    const params = new URLSearchParams(page.url.split('?')[1] ?? '');
+    params.delete('page');
+    params.delete('per_page');
+    params.set('format', format);
+
+    return `${exportMethod().url}?${params.toString()}`;
+}
 
 const columns: ListColumn<TeamRow>[] = [
     {
@@ -196,8 +208,26 @@ const columns: ListColumn<TeamRow>[] = [
                 </FormSelect>
             </template>
 
-            <template v-if="can.create" #actions>
-                <Dialog v-model:open="creating">
+            <template #actions>
+                <Button
+                    as="a"
+                    :href="exportUrl('csv')"
+                    variant="outline"
+                    data-test="export-csv"
+                >
+                    <Download class="size-4" />
+                    {{ $t('CSV') }}
+                </Button>
+                <Button
+                    as="a"
+                    :href="exportUrl('xlsx')"
+                    variant="outline"
+                    data-test="export-xlsx"
+                >
+                    <Download class="size-4" />
+                    {{ $t('Excel') }}
+                </Button>
+                <Dialog v-if="can.create" v-model:open="creating">
                     <DialogTrigger as-child>
                         <Button data-test="new-team">
                             <Plus class="size-4" />

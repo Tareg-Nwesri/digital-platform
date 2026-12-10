@@ -600,3 +600,14 @@ body.public-site { margin: 0; min-height: 100dvh; display: flex; flex-direction:
 /* Author credit in the footer */
 .public-site .footer-bottom .made-by { color: var(--pub-muted); text-decoration: none; }
 .public-site .footer-bottom .made-by:hover { color: var(--ink); text-decoration: underline; }
+
+/* Teams entered on a public event page */
+.prose .entry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-block-start: 20px; padding: 0; list-style: none; }
+.prose .entry-grid > li { margin: 0; }
+.entry-card { position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--pub-radius); background: var(--surface); line-height: 1.4; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+.entry-card--link:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.entry-card--link:focus-within { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+.entry-card :focus-visible { outline: none; }
+.entry-card__body { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.entry-card__name { overflow-wrap: anywhere; color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; }
+.entry-card--link:hover .entry-card__name { color: var(--brand-ink); }

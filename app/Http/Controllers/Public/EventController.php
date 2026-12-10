@@ -100,19 +100,20 @@ class EventController extends Controller
     }
 
     /**
-     * Approved teams; private teams are named but not linked.
+     * Approved teams with their logos; private teams are named but not linked.
      *
-     * @return list<array{name: string, slug: string|null, category: string}>
+     * @return list<array{name: string, slug: string|null, logo: string|null, category: string}>
      */
     private function teams(Event $event): array
     {
         $publicIds = Team::query()->public()->pluck('id')->all();
 
-        return $event->registrations()->where('status', RegistrationStatus::Approved)->with(['team', 'category'])->get()
+        return $event->registrations()->where('status', RegistrationStatus::Approved)->with(['team.media', 'category'])->get()
             ->sortBy(fn (EventRegistration $registration): string => sprintf('%05d %s', $registration->category->position, $registration->team->name))
             ->map(fn (EventRegistration $registration): array => [
                 'name' => $registration->team->name,
                 'slug' => in_array($registration->team_id, $publicIds, true) ? $registration->team->slug : null,
+                'logo' => $registration->team->logoUrl(),
                 'category' => (string) $registration->category->localized('name'),
             ])
             ->values()

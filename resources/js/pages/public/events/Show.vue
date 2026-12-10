@@ -5,6 +5,7 @@ import EventDocuments from '@/components/public/EventDocuments.vue';
 import MediaFigure from '@/components/public/MediaFigure.vue';
 import PageHero from '@/components/public/PageHero.vue';
 import PublicHead from '@/components/public/PublicHead.vue';
+import TeamLogo from '@/components/public/TeamLogo.vue';
 import type { PublicMetaTags } from '@/composables/usePublicSite';
 import { usePublicSite } from '@/composables/usePublicSite';
 import { formatDate, formatNumber } from '@/lib/i18n';
@@ -46,7 +47,12 @@ const props = defineProps<{
     meta: PublicMetaTags;
     event: PublicEvent & {
         when: 'upcoming' | 'current' | 'past';
-        teams: { name: string; slug: string | null; category: string }[];
+        teams: {
+            name: string;
+            slug: string | null;
+            logo: string | null;
+            category: string;
+        }[];
         results: {
             team: string;
             category: string;
@@ -202,18 +208,26 @@ const registerUrl = computed(() => url(`/events/${props.event.slug}/register`));
 
                     <template v-if="event.teams.length">
                         <h2>{{ $t('public.teams_entered') }}</h2>
-                        <ul data-test="event-teams">
+                        <ul class="entry-grid" data-test="event-teams">
                             <li
                                 v-for="team in event.teams"
                                 :key="`${team.name}-${team.category}`"
+                                class="entry-card"
+                                :class="{ 'entry-card--link': team.slug }"
                             >
-                                <Link
-                                    v-if="team.slug"
-                                    :href="url(`/teams/${team.slug}`)"
-                                    >{{ team.name }}</Link
-                                >
-                                <template v-else>{{ team.name }}</template>
-                                · {{ team.category }}
+                                <TeamLogo :team="team" />
+                                <div class="entry-card__body">
+                                    <Link
+                                        v-if="team.slug"
+                                        class="entry-card__name stretched-link"
+                                        :href="url(`/teams/${team.slug}`)"
+                                        >{{ team.name }}</Link
+                                    >
+                                    <span v-else class="entry-card__name">{{
+                                        team.name
+                                    }}</span>
+                                    <span class="chip">{{ team.category }}</span>
+                                </div>
                             </li>
                         </ul>
                     </template>

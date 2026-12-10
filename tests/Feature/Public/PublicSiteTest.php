@@ -138,6 +138,7 @@ it('shows past events with the approved teams and published results', function (
             ->has('event.teams', 1)
             ->where('event.teams.0.name', 'Falcons')
             ->where('event.teams.0.slug', 'falcons')
+            ->where('event.teams.0.logo', null)
             ->has('event.results', 1)
             ->where('event.results.0.placement', 1));
 });

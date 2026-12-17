@@ -46,7 +46,7 @@ class EventRequest extends FormRequest
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
             'registration_opens_at' => ['nullable', 'date', 'before:registration_closes_at'],
-            'registration_closes_at' => ['nullable', 'date', 'before_or_equal:starts_at'],
+            'registration_closes_at' => ['nullable', 'date', 'before_or_equal:ends_at'],
             'visibility' => ['required', Rule::enum(EventVisibility::class)],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'department_id' => ['required', 'integer', Rule::in($this->allowedDepartmentIds())],

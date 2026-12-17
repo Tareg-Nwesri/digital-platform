@@ -1023,5 +1023,8 @@
     "Open photo :number of :total": "فتح الصورة :number من :total",
     "Shown at the top of the article and on the news cards. A wide photo works best.": "تظهر أعلى الخبر وفي بطاقات الأخبار. الصورة العريضة هي الأنسب.",
     "A gallery shown under the article text. You can pick several photos at once.": "معرض يظهر أسفل نص الخبر. يمكنك اختيار عدة صور دفعة واحدة.",
-    "Documents readers can download from the article, such as a report, a press release or a form.": "ملفات يمكن للقرّاء تنزيلها من الخبر، مثل تقرير أو بيان صحفي أو نموذج."
+    "Documents readers can download from the article, such as a report, a press release or a form.": "ملفات يمكن للقرّاء تنزيلها من الخبر، مثل تقرير أو بيان صحفي أو نموذج.",
+    "Keep registration open after the event starts?": "إبقاء التسجيل مفتوحاً بعد بدء الفعالية؟",
+    "Teams will still be able to register while the event is running, until the closing time you set.": "ستتمكن الفرق من التسجيل أثناء الفعالية حتى موعد الإغلاق الذي حددته.",
+    "Keep it open": "إبقاؤه مفتوحاً"
 }

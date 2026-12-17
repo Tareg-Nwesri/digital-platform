@@ -1023,5 +1023,8 @@
     "Open photo :number of :total": "Open photo :number of :total",
     "Shown at the top of the article and on the news cards. A wide photo works best.": "Shown at the top of the article and on the news cards. A wide photo works best.",
     "A gallery shown under the article text. You can pick several photos at once.": "A gallery shown under the article text. You can pick several photos at once.",
-    "Documents readers can download from the article, such as a report, a press release or a form.": "Documents readers can download from the article, such as a report, a press release or a form."
+    "Documents readers can download from the article, such as a report, a press release or a form.": "Documents readers can download from the article, such as a report, a press release or a form.",
+    "Keep registration open after the event starts?": "Keep registration open after the event starts?",
+    "Teams will still be able to register while the event is running, until the closing time you set.": "Teams will still be able to register while the event is running, until the closing time you set.",
+    "Keep it open": "Keep it open"
 }

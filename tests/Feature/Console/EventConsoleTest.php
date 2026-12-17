@@ -156,11 +156,17 @@ it('validates event dates', function (array $payload, string $error) {
 })->with([
     'missing title' => [['title_en' => ''], 'title_en'],
     'ends before it starts' => [['ends_at' => '2027-04-09 09:00'], 'ends_at'],
-    'closes after it starts' => [['registration_closes_at' => '2027-04-11 00:00'], 'registration_closes_at'],
+    'closes after it ends' => [['registration_closes_at' => '2027-04-10 17:30'], 'registration_closes_at'],
     'opens after it closes' => [['registration_opens_at' => '2027-04-02 00:00'], 'registration_opens_at'],
     'bad visibility' => [['visibility' => 'secret'], 'visibility'],
     'capacity too high' => [['capacity' => 5000], 'capacity'],
 ]);
+
+it('lets registration stay open during the event day', function () {
+    $this->actingAs($this->editor)
+        ->post(route('console.events.store'), eventPayload(['registration_closes_at' => '2027-04-10 15:00']))
+        ->assertSessionHasNoErrors();
+});
 
 it('shows the event with its categories, entries and permissions', function () {
     applyAsTeam();

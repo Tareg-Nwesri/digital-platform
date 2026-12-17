@@ -17,7 +17,7 @@ SRS: FR-EVT-01…15, FR-PUB-07…08 · HLD: 7.4 (state diagrams confirmed, D-12)
 | city | varchar(120) | yes | |
 | timezone | varchar(40) | no | `Africa/Tripoli` |
 | starts_at, ends_at | datetime | no | ends ≥ starts |
-| registration_opens_at, registration_closes_at | datetime | yes | closes ≤ starts |
+| registration_opens_at, registration_closes_at | datetime | yes | closes ≤ ends (registration may stay open on the event day) |
 | status | varchar(16) | no | `EventStatus`, index(status, starts_at) |
 | visibility | varchar(16) | no | `EventVisibility` |
 | capacity | smallint unsigned | yes | maximum approved registrations across categories; null = unlimited |
@@ -216,7 +216,7 @@ public function promoteFromWaitlist(Event $e, User $by): ?EventRegistration;   /
 
 | Request | Rules |
 | --- | --- |
-| `EventRequest` | `title_en` required max 160; `title_ar` nullable; `description_*`, `rules_*`, `terms_*` nullable; `venue`, `city` nullable; `starts_at` required date; `ends_at` required after_or_equal starts_at; `registration_opens_at` nullable before registration_closes_at; `registration_closes_at` nullable before_or_equal starts_at; `visibility` enum; `capacity` nullable integer 1..1000; `department_id` required in `departmentsWith(user, 'events.edit')` |
+| `EventRequest` | `title_en` required max 160; `title_ar` nullable; `description_*`, `rules_*`, `terms_*` nullable; `venue`, `city` nullable; `starts_at` required date; `ends_at` required after_or_equal starts_at; `registration_opens_at` nullable before registration_closes_at; `registration_closes_at` nullable before_or_equal ends_at; `visibility` enum; `capacity` nullable integer 1..1000; `department_id` required in `departmentsWith(user, 'events.edit')` |
 | `SaveCategoriesRequest` | `categories` array min 1 max 30; each item: `id` nullable exists; `name_en` required; `age_min`/`age_max` nullable integer 3..99 with age_max ≥ age_min; `members_min` 1..20; `members_max` ≥ members_min max 20; `robots_per_team` 1..10; `capacity` nullable; `max_*` nullable positive |
 | `ApplyRequest` / `AddTeamRequest` | `category_id` required, belongs to the event; `robot_ids` array min 1, each robot of the team; `member_ids` array min 1, each a member of the team; (add) `team_id` required exists and not archived; `as_invite` boolean; `override_reason` nullable max 1000 |
 | `RejectRegistrationRequest` | `reason` required max 1000 |

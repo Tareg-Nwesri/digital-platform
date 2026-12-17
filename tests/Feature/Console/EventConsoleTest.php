@@ -168,6 +168,12 @@ it('lets registration stay open during the event day', function () {
         ->assertSessionHasNoErrors();
 });
 
+it('explains why registration cannot close after the event ends', function () {
+    $this->actingAs($this->editor)
+        ->post(route('console.events.store'), eventPayload(['registration_closes_at' => '2027-04-11 03:00']))
+        ->assertSessionHasErrors(['registration_closes_at' => __('events.errors.closes_after_end')]);
+});
+
 it('shows the event with its categories, entries and permissions', function () {
     applyAsTeam();
 

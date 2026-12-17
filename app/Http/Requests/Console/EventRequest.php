@@ -81,6 +81,8 @@ class EventRequest extends FormRequest
     {
         return [
             'department_id.in' => __('events.errors.department_not_allowed'),
+            'registration_closes_at.before_or_equal' => __('events.errors.closes_after_end'),
+            'registration_opens_at.before' => __('events.errors.opens_after_close'),
         ];
     }
 

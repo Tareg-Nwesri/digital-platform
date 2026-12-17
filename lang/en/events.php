@@ -73,6 +73,8 @@ return [
         'team_name_registered' => 'A team with this name is already registered for this event.',
         'max_below_min' => 'The maximum cannot be lower than the minimum.',
         'department_not_allowed' => 'Choose a department where you can edit events.',
+        'closes_after_end' => 'Registration must close before the event ends.',
+        'opens_after_close' => 'Registration must open before it closes.',
         'withdraw_closed' => 'Registration has closed, so only the organisers can withdraw this entry now.',
         'not_archived' => 'This entry is not archived.',
         'restore_duplicate' => 'This team already has an active entry in this category.',

@@ -89,9 +89,9 @@ final class EventService
                 $event->registration_opens_at = $now;
             }
         } else {
-            $event->registration_closes_at = $now;
+            $event->registration_closes_at = $now->copy()->subSecond();
 
-            if ($event->registration_opens_at?->greaterThanOrEqualTo($now)) {
+            if ($event->registration_opens_at?->greaterThanOrEqualTo($event->registration_closes_at)) {
                 $event->registration_opens_at = null;
             }
         }

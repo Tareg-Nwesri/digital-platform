@@ -1026,5 +1026,7 @@
     "Documents readers can download from the article, such as a report, a press release or a form.": "ملفات يمكن للقرّاء تنزيلها من الخبر، مثل تقرير أو بيان صحفي أو نموذج.",
     "Keep registration open after the event starts?": "إبقاء التسجيل مفتوحاً بعد بدء الفعالية؟",
     "Teams will still be able to register while the event is running, until the closing time you set.": "ستتمكن الفرق من التسجيل أثناء الفعالية حتى موعد الإغلاق الذي حددته.",
-    "Keep it open": "إبقاؤه مفتوحاً"
+    "Keep it open": "إبقاؤه مفتوحاً",
+    "Open registration during the event?": "فتح التسجيل أثناء الفعالية؟",
+    "Teams can register until you close it again. If you forget, it closes when the event ends (:date).": "يمكن للفرق التسجيل حتى تغلقه مجدداً. وإن نسيت، يُغلق تلقائياً عند انتهاء الفعالية (:date)."
 }

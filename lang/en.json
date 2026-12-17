@@ -1026,5 +1026,7 @@
     "Documents readers can download from the article, such as a report, a press release or a form.": "Documents readers can download from the article, such as a report, a press release or a form.",
     "Keep registration open after the event starts?": "Keep registration open after the event starts?",
     "Teams will still be able to register while the event is running, until the closing time you set.": "Teams will still be able to register while the event is running, until the closing time you set.",
-    "Keep it open": "Keep it open"
+    "Keep it open": "Keep it open",
+    "Open registration during the event?": "Open registration during the event?",
+    "Teams can register until you close it again. If you forget, it closes when the event ends (:date).": "Teams can register until you close it again. If you forget, it closes when the event ends (:date)."
 }

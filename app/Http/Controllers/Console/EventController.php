@@ -195,6 +195,7 @@ class EventController extends Controller
             'registrationOpensAt' => $event->registration_opens_at?->toIso8601String(),
             'registrationClosesAt' => $event->registration_closes_at?->toIso8601String(),
             'status' => $event->status->value,
+            'acceptingEntries' => $event->isAcceptingApplications(),
             'visibility' => $event->visibility->value,
             'capacity' => $event->capacity,
             'approved' => $event->approvedCount(),

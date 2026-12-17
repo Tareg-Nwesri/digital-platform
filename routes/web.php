@@ -168,6 +168,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('{event:slug}', [EventController::class, 'update'])->name('update');
             Route::delete('{event:slug}', [EventController::class, 'destroy'])->name('destroy');
             Route::patch('{event:slug}/status', [EventSetupController::class, 'status'])->name('status');
+            Route::patch('{event:slug}/registration', [EventSetupController::class, 'registration'])->name('registration');
             Route::put('{event:slug}/categories', [EventSetupController::class, 'categories'])->name('categories');
             Route::post('{event:slug}/cover', [EventMediaController::class, 'cover'])->name('cover');
             Route::delete('{event:slug}/cover', [EventMediaController::class, 'destroyCover'])->name('cover.destroy');

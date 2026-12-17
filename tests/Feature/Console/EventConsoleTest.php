@@ -225,6 +225,41 @@ it('moves the event through its lifecycle', function () {
         ->assertSessionHasErrors('status');
 });
 
+it('reopens registration during a running event until it ends, and closes it again', function () {
+    $this->event->update(['status' => EventStatus::Running]);
+    Carbon::setTestNow('2027-03-10 12:00:00');
+
+    expect($this->event->fresh()->isAcceptingApplications())->toBeFalse();
+
+    $this->actingAs($this->editor)
+        ->patch(route('console.events.registration', $this->event), ['open' => true])
+        ->assertSessionHasNoErrors();
+
+    $event = $this->event->fresh();
+    expect($event->registration_closes_at->equalTo($event->ends_at))->toBeTrue()
+        ->and($event->isAcceptingApplications())->toBeTrue()
+        ->and($event->isAcceptingApplications(Carbon::parse('2027-03-10 18:00:01')))->toBeFalse();
+
+    $this->actingAs($this->editor)
+        ->patch(route('console.events.registration', $this->event), ['open' => false])
+        ->assertSessionHasNoErrors();
+
+    expect($this->event->fresh()->isAcceptingApplications())->toBeFalse();
+});
+
+it('only toggles registration on a running event, for editors', function () {
+    $this->actingAs($this->editor)
+        ->from(route('console.events.show', $this->event))
+        ->patch(route('console.events.registration', $this->event), ['open' => true])
+        ->assertSessionHasErrors('registration');
+
+    $this->event->update(['status' => EventStatus::Running]);
+
+    $this->actingAs($this->viewer)
+        ->patch(route('console.events.registration', $this->event), ['open' => true])
+        ->assertForbidden();
+});
+
 it('saves categories and validates their limits', function () {
     $this->actingAs($this->editor)
         ->put(route('console.events.categories', $this->event), ['categories' => [

@@ -30,6 +30,16 @@ class EventSetupController extends Controller
         return $this->done('status_changed', ['status' => $status->label()]);
     }
 
+    public function registration(Request $request, Event $event): RedirectResponse
+    {
+        $this->authorize('update', $event);
+
+        $open = (bool) $request->validate(['open' => ['required', 'boolean']])['open'];
+        $this->events->setRunningRegistration($event, $open, $request->user());
+
+        return $this->done($open ? 'registration_reopened' : 'registration_closed');
+    }
+
     public function categories(SaveEventCategoriesRequest $request, Event $event): RedirectResponse
     {
         $this->events->saveCategories($event, $request->validated('categories'), $request->user());

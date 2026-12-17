@@ -18,10 +18,23 @@ import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { formatDate, formatNumber } from '@/lib/i18n';
 import { formatZoned } from '@/lib/zonedDate';
 import { dashboard } from '@/routes/console';
-import { destroy, index, status as statusRoute } from '@/routes/console/events';
+import {
+    destroy,
+    index,
+    registration as registrationRoute,
+    status as statusRoute,
+} from '@/routes/console/events';
 import {
     destroy as uninvite,
     store as invite,
@@ -45,6 +58,7 @@ type EventProps = {
     registrationOpensAt: string | null;
     registrationClosesAt: string | null;
     status: string;
+    acceptingEntries: boolean;
     visibility: string;
     capacity: number | null;
     approved: number;
@@ -158,6 +172,23 @@ function changeStatus(status: string): void {
     );
 }
 
+/* Registration while the event is running */
+const confirmingReopen = ref(false);
+const switchingRegistration = ref(false);
+
+function setRegistration(open: boolean): void {
+    router.patch(
+        registrationRoute(props.event.slug).url,
+        { open },
+        {
+            preserveScroll: true,
+            onStart: () => (switchingRegistration.value = true),
+            onFinish: () => (switchingRegistration.value = false),
+            onSuccess: () => (confirmingReopen.value = false),
+        },
+    );
+}
+
 const transitionLabel: Record<string, string> = {
     open: 'Open registration',
     closed: 'Close registration',
@@ -229,6 +260,26 @@ function removeInvitation(teamId: number): void {
                 class="flex flex-wrap gap-2"
                 data-tour="event-lifecycle"
             >
+                <template v-if="event.status === 'running'">
+                    <Button
+                        v-if="event.acceptingEntries"
+                        variant="outline"
+                        :disabled="switchingRegistration"
+                        data-test="close-registration"
+                        @click="setRegistration(false)"
+                    >
+                        {{ $t('Close registration') }}
+                    </Button>
+                    <Button
+                        v-else
+                        variant="outline"
+                        :disabled="switchingRegistration"
+                        data-test="open-registration"
+                        @click="confirmingReopen = true"
+                    >
+                        {{ $t('Open registration') }}
+                    </Button>
+                </template>
                 <Button
                     v-for="next in transitions"
                     :key="next"
@@ -250,7 +301,53 @@ function removeInvitation(teamId: number): void {
             </div>
         </div>
 
-        <InputError :message="pageErrors.status ?? pageErrors.event" />
+        <InputError
+            :message="
+                pageErrors.status ??
+                pageErrors.registration ??
+                pageErrors.event
+            "
+        />
+
+        <Dialog v-model:open="confirmingReopen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>
+                        {{ $t('Open registration during the event?') }}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {{
+                            $t(
+                                'Teams can register until you close it again. If you forget, it closes when the event ends (:date).',
+                                {
+                                    date: formatZoned(
+                                        event.endsAt,
+                                        event.timezone,
+                                    ),
+                                },
+                            )
+                        }}
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="confirmingReopen = false"
+                    >
+                        {{ $t('Cancel') }}
+                    </Button>
+                    <Button
+                        type="button"
+                        :disabled="switchingRegistration"
+                        data-test="confirm-open-registration"
+                        @click="setRegistration(true)"
+                    >
+                        {{ $t('Open registration') }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
 
         <nav class="section-tabs" role="tablist" data-tour="event-tabs">
             <button

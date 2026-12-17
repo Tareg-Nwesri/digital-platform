@@ -242,11 +242,16 @@ class Event extends Model implements HasMedia
         return $this->visibility === EventVisibility::Public && $this->status !== EventStatus::Draft;
     }
 
+    /**
+     * Open events take entries inside their window. A running event takes
+     * them only while an organiser has reopened registration, which lasts at
+     * most until the event ends.
+     */
     public function isAcceptingApplications(?CarbonInterface $now = null): bool
     {
         $now ??= now();
 
-        return $this->status === EventStatus::Open
+        return in_array($this->status, [EventStatus::Open, EventStatus::Running], true)
             && ($this->registration_opens_at === null || $this->registration_opens_at->lessThanOrEqualTo($now))
             && $now->lessThanOrEqualTo($this->registration_closes_at ?? $this->starts_at);
     }

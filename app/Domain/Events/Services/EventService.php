@@ -67,6 +67,41 @@ final class EventService
     }
 
     /**
+     * During a running event, registration can be reopened until the event
+     * ends (so it closes by itself if nobody closes it) or closed right away.
+     */
+    public function setRunningRegistration(Event $event, bool $open, ?User $by = null): Event
+    {
+        if ($event->status !== EventStatus::Running) {
+            throw DomainRuleViolation::with(['registration' => __('events.errors.registration_not_running')]);
+        }
+
+        $now = now();
+
+        if ($open) {
+            if ($event->ends_at->lessThanOrEqualTo($now)) {
+                throw DomainRuleViolation::with(['registration' => __('events.errors.event_already_ended')]);
+            }
+
+            $event->registration_closes_at = $event->ends_at;
+
+            if ($event->registration_opens_at?->greaterThan($now)) {
+                $event->registration_opens_at = $now;
+            }
+        } else {
+            $event->registration_closes_at = $now;
+
+            if ($event->registration_opens_at?->greaterThanOrEqualTo($now)) {
+                $event->registration_opens_at = null;
+            }
+        }
+
+        $event->save();
+
+        return $event;
+    }
+
+    /**
      * Replace the event's categories with the given list, in order. A category
      * that already has entries cannot be removed.
      *

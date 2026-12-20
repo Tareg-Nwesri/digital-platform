@@ -49,7 +49,7 @@ return [
         'document_removed' => 'The document was removed.',
         'created' => 'The event was created as a draft.',
         'updated' => 'The event was saved.',
-        'deleted' => 'The draft event was deleted.',
+        'deleted' => 'The event was deleted.',
         'status_changed' => 'The event is now :status.',
         'registration_reopened' => 'Registration is open until the event ends.',
         'registration_closed' => 'Registration is closed.',

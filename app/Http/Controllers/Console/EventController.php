@@ -124,7 +124,7 @@ class EventController extends Controller
             'can' => [
                 'edit' => $user->can('update', $event),
                 'review' => $user->can('review', $event),
-                'delete' => $user->can('delete', $event) && $event->status === EventStatus::Draft,
+                'delete' => $user->can('delete', $event),
                 'deleteEntries' => $user->isSuperAdmin(),
             ],
             'editableDepartments' => fn (): array => $this->departmentOptions($user, 'events.edit'),

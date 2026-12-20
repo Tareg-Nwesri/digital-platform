@@ -2,6 +2,7 @@
 
 namespace App\Domain\Events\Policies;
 
+use App\Domain\Events\Enums\EventStatus;
 use App\Domain\Events\Models\Event;
 use App\Domain\Organisation\Services\DepartmentAccess;
 use App\Models\User;
@@ -38,9 +39,13 @@ class EventPolicy
         return $this->holds($user, $event, 'events.edit');
     }
 
+    /**
+     * Editors delete drafts; an event past draft carries entries and history,
+     * so only the super admin (through Gate::before) deletes it.
+     */
     public function delete(User $user, Event $event): bool
     {
-        return $this->update($user, $event);
+        return $event->status === EventStatus::Draft && $this->update($user, $event);
     }
 
     /**

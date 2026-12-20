@@ -199,7 +199,13 @@ const transitionLabel: Record<string, string> = {
 
 function deleteEvent(): void {
     if (
-        window.confirm(trans('Delete this draft event? This cannot be undone.'))
+        window.confirm(
+            trans(
+                props.event.status === 'draft'
+                    ? 'Delete this draft event? This cannot be undone.'
+                    : 'Delete this event and all of its entries? This cannot be undone.',
+            ),
+        )
     ) {
         router.delete(destroy(props.event.slug).url);
     }

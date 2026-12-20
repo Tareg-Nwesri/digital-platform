@@ -222,13 +222,16 @@ final class EventService
         $event->forceFill(['results_published_at' => now()])->save();
     }
 
+    /**
+     * Soft-delete the event with its entries, so no team page keeps an
+     * entry whose event is gone. Who may delete is the policy's call.
+     */
     public function delete(Event $event, ?User $by = null): void
     {
-        if ($event->status !== EventStatus::Draft) {
-            throw DomainRuleViolation::with(['event' => __('events.errors.delete_not_draft')]);
-        }
-
-        $event->delete();
+        DB::transaction(function () use ($event): void {
+            $event->registrations()->delete();
+            $event->delete();
+        });
     }
 
     /**

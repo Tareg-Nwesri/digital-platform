@@ -526,16 +526,31 @@ it('validates result rows', function () {
         ->assertSessionHasErrors('results.0.placement');
 });
 
-it('deletes draft events only', function () {
+it('lets an editor delete a draft event but not a live one', function () {
     $draft = Event::factory()->for($this->events)->create(['slug' => 'draft-cup']);
 
     $this->actingAs($this->editor)->delete(route('console.events.destroy', $draft))->assertRedirect(route('console.events.index'));
     expect(Event::query()->whereKey($draft->id)->exists())->toBeFalse();
 
+    $this->actingAs($this->editor)->delete(route('console.events.destroy', $this->event))->assertForbidden();
     $this->actingAs($this->editor)
-        ->from(route('console.events.show', $this->event))
+        ->get(route('console.events.show', $this->event))
+        ->assertInertia(fn (Assert $page) => $page->where('can.delete', false));
+});
+
+it('lets the super admin delete a live event together with its entries', function () {
+    $registration = applyAsTeam();
+
+    $this->actingAs($this->superAdmin)
+        ->get(route('console.events.show', $this->event))
+        ->assertInertia(fn (Assert $page) => $page->where('can.delete', true));
+
+    $this->actingAs($this->superAdmin)
         ->delete(route('console.events.destroy', $this->event))
-        ->assertSessionHasErrors('event');
+        ->assertRedirect(route('console.events.index'));
+
+    expect(Event::query()->whereKey($this->event->id)->exists())->toBeFalse()
+        ->and(EventRegistration::query()->whereKey($registration->id)->exists())->toBeFalse();
 });
 
 it('loads a team’s members on demand for the add-team form', function () {

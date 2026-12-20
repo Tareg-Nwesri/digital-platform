@@ -49,7 +49,7 @@ return [
         'document_removed' => 'تمت إزالة الملف.',
         'created' => 'أُنشئت الفعالية كمسودة.',
         'updated' => 'تم حفظ الفعالية.',
-        'deleted' => 'تم حذف الفعالية المسودة.',
+        'deleted' => 'تم حذف الفعالية.',
         'status_changed' => 'أصبحت الفعالية: :status.',
         'registration_reopened' => 'التسجيل مفتوح حتى انتهاء الفعالية.',
         'registration_closed' => 'تم إغلاق التسجيل.',

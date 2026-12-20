@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import FormOption from '@/components/forms/FormOption.vue';
-import FormSelect from '@/components/forms/FormSelect.vue';
-import { Head, router, usePage, setLayoutProps } from '@inertiajs/vue3';
-import { X } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
-import CategoriesEditor from '@/components/events/CategoriesEditor.vue';
-import type { Category } from '@/components/events/CategoriesEditor.vue';
-import EventDetailsForm from '@/components/events/EventDetailsForm.vue';
-import EventMediaPanel from '@/components/events/EventMediaPanel.vue';
-import type { EventDocument } from '@/components/events/EventMediaPanel.vue';
-import EventStatusBadge from '@/components/events/EventStatusBadge.vue';
-import RegistrationsPanel from '@/components/events/RegistrationsPanel.vue';
-import type { Registration } from '@/components/events/RegistrationsPanel.vue';
-import ResultsEditor from '@/components/events/ResultsEditor.vue';
-import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import FormOption from "@/components/forms/FormOption.vue";
+import FormSelect from "@/components/forms/FormSelect.vue";
+import { Head, router, usePage, setLayoutProps } from "@inertiajs/vue3";
+import { X } from "@lucide/vue";
+import { trans } from "laravel-vue-i18n";
+import { computed, ref } from "vue";
+import CategoriesEditor from "@/components/events/CategoriesEditor.vue";
+import type { Category } from "@/components/events/CategoriesEditor.vue";
+import EventDetailsForm from "@/components/events/EventDetailsForm.vue";
+import EventMediaPanel from "@/components/events/EventMediaPanel.vue";
+import type { EventDocument } from "@/components/events/EventMediaPanel.vue";
+import EventStatusBadge from "@/components/events/EventStatusBadge.vue";
+import RegistrationsPanel from "@/components/events/RegistrationsPanel.vue";
+import type { Registration } from "@/components/events/RegistrationsPanel.vue";
+import ResultsEditor from "@/components/events/ResultsEditor.vue";
+import Heading from "@/components/Heading.vue";
+import InputError from "@/components/InputError.vue";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -25,20 +25,20 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { formatDate, formatNumber } from '@/lib/i18n';
-import { formatZoned } from '@/lib/zonedDate';
-import { dashboard } from '@/routes/console';
+} from "@/components/ui/dialog";
+import { formatDate, formatNumber } from "@/lib/i18n";
+import { formatZoned } from "@/lib/zonedDate";
+import { dashboard } from "@/routes/console";
 import {
     destroy,
     index,
     registration as registrationRoute,
     status as statusRoute,
-} from '@/routes/console/events';
+} from "@/routes/console/events";
 import {
     destroy as uninvite,
     store as invite,
-} from '@/routes/console/events/invitations';
+} from "@/routes/console/events/invitations";
 
 type Option = { id: number; slug: string; name: string };
 
@@ -108,8 +108,8 @@ const props = defineProps<{
 
 setLayoutProps({
     breadcrumbs: [
-        { title: 'Organisation console', href: dashboard() },
-        { title: 'Events', href: index() },
+        { title: "Organisation console", href: dashboard() },
+        { title: "Events", href: index() },
         { title: props.event.title },
     ],
 });
@@ -120,41 +120,41 @@ const pageErrors = computed(
 );
 
 type Tab =
-    | 'overview'
-    | 'categories'
-    | 'entries'
-    | 'invitations'
-    | 'results'
-    | 'settings'
-    | 'media'
-    | 'activity';
+    | "overview"
+    | "categories"
+    | "entries"
+    | "invitations"
+    | "results"
+    | "settings"
+    | "media"
+    | "activity";
 
 const tabs = computed(() =>
     (
         [
-            ['overview', 'Overview', true],
-            ['categories', 'Categories', true],
-            ['entries', 'Entries', true],
+            ["overview", "Overview", true],
+            ["categories", "Categories", true],
+            ["entries", "Entries", true],
             [
-                'invitations',
-                'Invitations',
-                props.event.visibility === 'invite_only',
+                "invitations",
+                "Invitations",
+                props.event.visibility === "invite_only",
             ],
             [
-                'results',
-                'Results',
-                ['finished', 'archived'].includes(props.event.status),
+                "results",
+                "Results",
+                ["finished", "archived"].includes(props.event.status),
             ],
-            ['media', 'Cover & files', true],
-            ['settings', 'Settings', props.can.edit],
-            ['activity', 'Activity', true],
+            ["media", "Cover & files", true],
+            ["settings", "Settings", props.can.edit],
+            ["activity", "Activity", true],
         ] as [Tab, string, boolean][]
     ).filter(([, , visible]) => visible),
 );
-const tab = ref<Tab>('overview');
+const tab = ref<Tab>("overview");
 
 const acceptsEntries = computed(() =>
-    ['open', 'closed', 'running'].includes(props.event.status),
+    ["open", "closed", "running"].includes(props.event.status),
 );
 
 /* Status */
@@ -190,20 +190,20 @@ function setRegistration(open: boolean): void {
 }
 
 const transitionLabel: Record<string, string> = {
-    open: 'Open registration',
-    closed: 'Close registration',
-    running: 'Start the event',
-    finished: 'Finish the event',
-    archived: 'Archive',
+    open: "Open registration",
+    closed: "Close registration",
+    running: "Start the event",
+    finished: "Finish the event",
+    archived: "Archive",
 };
 
 function deleteEvent(): void {
     if (
         window.confirm(
             trans(
-                props.event.status === 'draft'
-                    ? 'Delete this draft event? This cannot be undone.'
-                    : 'Delete this event and all of its entries? This cannot be undone.',
+                props.event.status === "draft"
+                    ? "Delete this draft event? This cannot be undone."
+                    : "Delete this event and all of its entries? This cannot be undone.",
             ),
         )
     ) {
@@ -212,7 +212,7 @@ function deleteEvent(): void {
 }
 
 /* Invitations */
-const inviteTeamId = ref<number | ''>('');
+const inviteTeamId = ref<number | "">("");
 const invitedIds = computed(
     () => new Set(props.invitations.map((team) => team.id)),
 );
@@ -221,14 +221,14 @@ const invitableTeams = computed(() =>
 );
 
 function inviteTeam(): void {
-    if (inviteTeamId.value === '') {
+    if (inviteTeamId.value === "") {
         return;
     }
 
     router.post(
         invite(props.event.slug).url,
         { team_ids: [inviteTeamId.value] },
-        { preserveScroll: true, onSuccess: () => (inviteTeamId.value = '') },
+        { preserveScroll: true, onSuccess: () => (inviteTeamId.value = "") },
     );
 }
 
@@ -258,7 +258,7 @@ function removeInvitation(teamId: number): void {
                     v-if="event.visibility === 'invite_only'"
                     variant="outline"
                 >
-                    {{ $t('events.visibility.invite_only') }}
+                    {{ $t("events.visibility.invite_only") }}
                 </Badge>
             </div>
             <div
@@ -274,7 +274,7 @@ function removeInvitation(teamId: number): void {
                         data-test="close-registration"
                         @click="setRegistration(false)"
                     >
-                        {{ $t('Close registration') }}
+                        {{ $t("Close registration") }}
                     </Button>
                     <Button
                         v-else
@@ -283,7 +283,7 @@ function removeInvitation(teamId: number): void {
                         data-test="open-registration"
                         @click="confirmingReopen = true"
                     >
-                        {{ $t('Open registration') }}
+                        {{ $t("Open registration") }}
                     </Button>
                 </template>
                 <Button
@@ -296,22 +296,12 @@ function removeInvitation(teamId: number): void {
                 >
                     {{ $t(transitionLabel[next] ?? next) }}
                 </Button>
-                <Button
-                    v-if="can.delete"
-                    variant="ghost"
-                    class="text-destructive"
-                    @click="deleteEvent"
-                >
-                    {{ $t('Delete') }}
-                </Button>
             </div>
         </div>
 
         <InputError
             :message="
-                pageErrors.status ??
-                pageErrors.registration ??
-                pageErrors.event
+                pageErrors.status ?? pageErrors.registration ?? pageErrors.event
             "
         />
 
@@ -319,12 +309,12 @@ function removeInvitation(teamId: number): void {
             <DialogContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>
-                        {{ $t('Open registration during the event?') }}
+                        {{ $t("Open registration during the event?") }}
                     </DialogTitle>
                     <DialogDescription>
                         {{
                             $t(
-                                'Teams can register until you close it again. If you forget, it closes when the event ends (:date).',
+                                "Teams can register until you close it again. If you forget, it closes when the event ends (:date).",
                                 {
                                     date: formatZoned(
                                         event.endsAt,
@@ -341,7 +331,7 @@ function removeInvitation(teamId: number): void {
                         variant="outline"
                         @click="confirmingReopen = false"
                     >
-                        {{ $t('Cancel') }}
+                        {{ $t("Cancel") }}
                     </Button>
                     <Button
                         type="button"
@@ -349,7 +339,7 @@ function removeInvitation(teamId: number): void {
                         data-test="confirm-open-registration"
                         @click="setRegistration(true)"
                     >
-                        {{ $t('Open registration') }}
+                        {{ $t("Open registration") }}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -376,20 +366,20 @@ function removeInvitation(teamId: number): void {
             data-tour="event-overview"
         >
             <div class="rounded-xl border bg-card p-5">
-                <h3 class="font-semibold">{{ $t('Details') }}</h3>
+                <h3 class="font-semibold">{{ $t("Details") }}</h3>
                 <dl
                     class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm"
                 >
-                    <dt class="text-muted-foreground">{{ $t('Starts') }}</dt>
+                    <dt class="text-muted-foreground">{{ $t("Starts") }}</dt>
                     <dd class="tabular-nums">
                         {{ formatZoned(event.startsAt, event.timezone) }}
                     </dd>
-                    <dt class="text-muted-foreground">{{ $t('Ends') }}</dt>
+                    <dt class="text-muted-foreground">{{ $t("Ends") }}</dt>
                     <dd class="tabular-nums">
                         {{ formatZoned(event.endsAt, event.timezone) }}
                     </dd>
                     <dt class="text-muted-foreground">
-                        {{ $t('Registration') }}
+                        {{ $t("Registration") }}
                     </dt>
                     <dd class="tabular-nums">
                         {{
@@ -406,20 +396,20 @@ function removeInvitation(teamId: number): void {
                             )
                         }}
                     </dd>
-                    <dt class="text-muted-foreground">{{ $t('Venue') }}</dt>
+                    <dt class="text-muted-foreground">{{ $t("Venue") }}</dt>
                     <dd>
                         {{
                             [event.venue, event.city]
                                 .filter(Boolean)
-                                .join(', ') || '—'
+                                .join(", ") || "—"
                         }}
                     </dd>
-                    <dt class="text-muted-foreground">{{ $t('Timezone') }}</dt>
+                    <dt class="text-muted-foreground">{{ $t("Timezone") }}</dt>
                     <dd dir="ltr" class="text-start">{{ event.timezone }}</dd>
                 </dl>
             </div>
             <div class="rounded-xl border bg-card p-5">
-                <h3 class="font-semibold">{{ $t('Entries') }}</h3>
+                <h3 class="font-semibold">{{ $t("Entries") }}</h3>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">
                     {{ formatNumber(event.approved) }}
                     <span
@@ -430,7 +420,7 @@ function removeInvitation(teamId: number): void {
                     </span>
                 </p>
                 <p class="text-sm text-muted-foreground">
-                    {{ $t('approved teams') }}
+                    {{ $t("approved teams") }}
                 </p>
                 <ul class="mt-4 grid gap-1 text-sm">
                     <li
@@ -454,7 +444,7 @@ function removeInvitation(teamId: number): void {
                 >
                     {{
                         $t(
-                            'Add at least one category before opening the event.',
+                            "Add at least one category before opening the event.",
                         )
                     }}
                 </p>
@@ -490,11 +480,11 @@ function removeInvitation(teamId: number): void {
 
         <section v-if="tab === 'invitations'" class="grid gap-4">
             <p class="text-sm text-muted-foreground">
-                {{ $t('Only invited teams can see this event and apply.') }}
+                {{ $t("Only invited teams can see this event and apply.") }}
             </p>
             <div v-if="can.edit" class="flex flex-wrap gap-2">
                 <FormSelect v-model="inviteTeamId" :aria-label="$t('Team')">
-                    <FormOption value="">{{ $t('Choose a team') }}</FormOption>
+                    <FormOption value="">{{ $t("Choose a team") }}</FormOption>
                     <FormOption
                         v-for="team in invitableTeams"
                         :key="team.id"
@@ -508,7 +498,7 @@ function removeInvitation(teamId: number): void {
                     data-test="invite-team"
                     @click="inviteTeam"
                 >
-                    {{ $t('Invite') }}
+                    {{ $t("Invite") }}
                 </Button>
             </div>
             <ul class="grid gap-2">
@@ -532,7 +522,7 @@ function removeInvitation(teamId: number): void {
                     v-if="invitations.length === 0"
                     class="text-sm text-muted-foreground"
                 >
-                    {{ $t('No teams invited yet.') }}
+                    {{ $t("No teams invited yet.") }}
                 </li>
             </ul>
         </section>
@@ -550,7 +540,7 @@ function removeInvitation(teamId: number): void {
 
         <section
             v-if="tab === 'settings' && can.edit"
-            class="max-w-3xl rounded-xl border bg-card p-5"
+            class="rounded-xl border bg-card p-5"
         >
             <EventDetailsForm
                 :event="event"
@@ -559,7 +549,31 @@ function removeInvitation(teamId: number): void {
             />
         </section>
 
-        <section v-if="tab === 'media'" class="max-w-3xl">
+        <section
+            v-if="tab === 'settings' && can.delete"
+            class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-destructive/40 bg-destructive/5 p-5"
+            data-test="event-danger-zone"
+        >
+            <div class="grid gap-1">
+                <h3 class="font-semibold text-destructive">
+                    {{ $t("Delete this event") }}
+                </h3>
+                <p class="text-sm text-muted-foreground">
+                    {{
+                        event.status === "draft"
+                            ? $t("The draft is removed for good.")
+                            : $t(
+                                  "The event and all of its entries are removed. Teams will no longer see it.",
+                              )
+                    }}
+                </p>
+            </div>
+            <Button variant="destructive" @click="deleteEvent">
+                {{ $t("Delete event") }}
+            </Button>
+        </section>
+
+        <section v-if="tab === 'media'">
             <EventMediaPanel
                 :slug="event.slug"
                 :cover="event.cover"
@@ -592,7 +606,7 @@ function removeInvitation(teamId: number): void {
                     v-if="activity.length === 0"
                     class="px-4 py-6 text-center text-muted-foreground"
                 >
-                    {{ $t('No activity yet.') }}
+                    {{ $t("No activity yet.") }}
                 </li>
             </ul>
         </section>

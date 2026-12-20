@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { ImagePlus, Upload } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
-import { ref } from 'vue';
-import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { logo as logoRoute, update } from '@/routes/workspace/settings';
-import { destroy as destroyLogo } from '@/routes/workspace/settings/logo';
+import { Head, router, useForm } from "@inertiajs/vue3";
+import { ImagePlus, Upload } from "@lucide/vue";
+import { trans } from "laravel-vue-i18n";
+import { ref } from "vue";
+import Heading from "@/components/Heading.vue";
+import InputError from "@/components/InputError.vue";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { logo as logoRoute, update } from "@/routes/workspace/settings";
+import { destroy as destroyLogo } from "@/routes/workspace/settings/logo";
 
 const props = defineProps<{
     team: {
@@ -29,12 +29,12 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
-    location: props.team.location ?? '',
-    focus_ar: props.team.focusAr ?? '',
-    focus_en: props.team.focusEn ?? '',
-    description_ar: props.team.descriptionAr ?? '',
-    description_en: props.team.descriptionEn ?? '',
-    official_url: props.team.officialUrl ?? '',
+    location: props.team.location ?? "",
+    focus_ar: props.team.focusAr ?? "",
+    focus_en: props.team.focusEn ?? "",
+    description_ar: props.team.descriptionAr ?? "",
+    description_en: props.team.descriptionEn ?? "",
+    official_url: props.team.officialUrl ?? "",
     is_public: props.team.isPublic,
 });
 
@@ -43,7 +43,7 @@ function save(): void {
         Object.fromEntries(
             Object.entries(data).map(([key, value]) => [
                 key,
-                value === '' ? null : value,
+                value === "" ? null : value,
             ]),
         ),
     ).patch(update(props.team.slug).url, { preserveScroll: true });
@@ -67,30 +67,30 @@ function uploadLogo(event: Event): void {
             logoForm.reset();
 
             if (logoInput.value) {
-                logoInput.value.value = '';
+                logoInput.value.value = "";
             }
         },
     });
 }
 
 function removeLogo(): void {
-    if (window.confirm(trans('Remove the logo?'))) {
+    if (window.confirm(trans("Remove the logo?"))) {
         router.delete(destroyLogo(props.team.slug).url, {
             preserveScroll: true,
         });
     }
 }
 
-const urlPlaceholder = 'https:' + '//';
+const urlPlaceholder = "https:" + "//";
 
 const textareaClass =
-    'rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs';
+    "rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs";
 </script>
 
 <template>
     <Head :title="$t('Team settings')" />
 
-    <div class="flex max-w-3xl flex-col gap-6 p-4 md:p-6">
+    <div class="flex flex-col gap-6 p-4 md:p-6">
         <Heading
             :title="$t('Team settings')"
             :description="
@@ -135,7 +135,7 @@ const textareaClass =
                         @click="logoInput?.click()"
                     >
                         <Upload class="size-4" />
-                        {{ team.logo ? $t('Replace logo') : $t('Upload logo') }}
+                        {{ team.logo ? $t("Replace logo") : $t("Upload logo") }}
                     </Button>
                     <Button
                         v-if="team.logo"
@@ -144,21 +144,24 @@ const textareaClass =
                         variant="ghost"
                         class="text-destructive"
                         @click="removeLogo"
-                        >{{ $t('Remove') }}</Button
+                        >{{ $t("Remove") }}</Button
                     >
                 </div>
                 <InputError :message="logoForm.errors.logo" />
             </div>
         </section>
 
-        <form class="grid gap-5" @submit.prevent="save">
+        <form
+            class="grid items-start gap-5 lg:grid-cols-2"
+            @submit.prevent="save"
+        >
             <section
                 class="grid gap-4 rounded-xl border bg-card p-5"
                 data-tour="settings-basics"
             >
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
-                        <Label for="location">{{ $t('City') }}</Label>
+                        <Label for="location">{{ $t("City") }}</Label>
                         <Input
                             id="location"
                             v-model="form.location"
@@ -167,7 +170,7 @@ const textareaClass =
                         <InputError :message="form.errors.location" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="official-url">{{ $t('Website') }}</Label>
+                        <Label for="official-url">{{ $t("Website") }}</Label>
                         <Input
                             id="official-url"
                             v-model="form.official_url"
@@ -186,10 +189,10 @@ const textareaClass =
                 dir="rtl"
                 data-tour="settings-texts"
             >
-                <h3 class="font-semibold">{{ $t('Arabic') }}</h3>
+                <h3 class="font-semibold">{{ $t("Arabic") }}</h3>
                 <div class="grid gap-2">
                     <Label for="focus-ar">{{
-                        $t('What the team works on')
+                        $t("What the team works on")
                     }}</Label>
                     <Input
                         id="focus-ar"
@@ -199,7 +202,7 @@ const textareaClass =
                 </div>
                 <div class="grid gap-2">
                     <Label for="description-ar">{{
-                        $t('About the team')
+                        $t("About the team")
                     }}</Label>
                     <textarea
                         id="description-ar"
@@ -216,10 +219,10 @@ const textareaClass =
                 lang="en"
                 dir="ltr"
             >
-                <h3 class="font-semibold">{{ $t('English') }}</h3>
+                <h3 class="font-semibold">{{ $t("English") }}</h3>
                 <div class="grid gap-2">
                     <Label for="focus-en">{{
-                        $t('What the team works on')
+                        $t("What the team works on")
                     }}</Label>
                     <Input
                         id="focus-en"
@@ -229,7 +232,7 @@ const textareaClass =
                 </div>
                 <div class="grid gap-2">
                     <Label for="description-en">{{
-                        $t('About the team')
+                        $t("About the team")
                     }}</Label>
                     <textarea
                         id="description-en"
@@ -253,24 +256,24 @@ const textareaClass =
                             (value) => (form.is_public = value === true)
                         "
                     />
-                    {{ $t('Show the team profile on the public website') }}
+                    {{ $t("Show the team profile on the public website") }}
                 </Label>
                 <p v-if="!can.publish" class="text-sm text-muted-foreground">
                     {{
                         $t(
-                            'Your team’s tier does not include a public profile.',
+                            "Your team’s tier does not include a public profile.",
                         )
                     }}
                 </p>
                 <InputError :message="form.errors.is_public" />
             </section>
 
-            <div class="flex justify-end">
+            <div class="flex justify-end lg:col-span-2">
                 <Button
                     type="submit"
                     :disabled="form.processing"
                     data-test="save-settings"
-                    >{{ $t('Save') }}</Button
+                    >{{ $t("Save") }}</Button
                 >
             </div>
         </form>

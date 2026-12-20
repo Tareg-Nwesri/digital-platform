@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import FormOption from '@/components/forms/FormOption.vue';
-import FormSelect from '@/components/forms/FormSelect.vue';
-import { Head, useForm } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { dashboard } from '@/routes/console';
-import { index, update } from '@/routes/console/settings';
+import FormOption from "@/components/forms/FormOption.vue";
+import FormSelect from "@/components/forms/FormSelect.vue";
+import { Head, useForm } from "@inertiajs/vue3";
+import Heading from "@/components/Heading.vue";
+import InputError from "@/components/InputError.vue";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { dashboard } from "@/routes/console";
+import { index, update } from "@/routes/console/settings";
 
 const props = defineProps<{
     settings: {
@@ -24,8 +24,8 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Organisation console', href: dashboard() },
-            { title: 'Settings', href: index() },
+            { title: "Organisation console", href: dashboard() },
+            { title: "Settings", href: index() },
         ],
     },
 });
@@ -34,7 +34,7 @@ const form = useForm({
     inbox_department_id: props.settings.inbox_department_id,
     events_auto_promote_waitlist: props.settings.events_auto_promote_waitlist,
     public_contact_email_display:
-        props.settings.public_contact_email_display ?? '',
+        props.settings.public_contact_email_display ?? "",
     retention_months: props.settings.retention_months,
 });
 
@@ -49,7 +49,7 @@ function save(): void {
 <template>
     <Head :title="$t('Settings')" />
 
-    <div class="flex max-w-2xl flex-col gap-6 p-4 md:p-6">
+    <div class="flex flex-col gap-6 p-4 md:p-6">
         <Heading
             :title="$t('Platform settings')"
             :description="
@@ -59,22 +59,25 @@ function save(): void {
             "
         />
 
-        <form class="grid gap-6" @submit.prevent="save">
+        <form
+            class="grid items-start gap-6 lg:grid-cols-2"
+            @submit.prevent="save"
+        >
             <section
                 class="grid gap-4 rounded-xl border bg-card p-5"
                 data-tour="settings-inbox"
             >
-                <h3 class="font-semibold">{{ $t('Inbox') }}</h3>
+                <h3 class="font-semibold">{{ $t("Inbox") }}</h3>
                 <div class="grid gap-2">
                     <Label for="inbox-department">{{
-                        $t('Department that receives contact messages')
+                        $t("Department that receives contact messages")
                     }}</Label>
                     <FormSelect
                         id="inbox-department"
                         v-model="form.inbox_department_id"
                     >
                         <FormOption :value="null">
-                            {{ $t('The super admin') }}
+                            {{ $t("The super admin") }}
                         </FormOption>
                         <FormOption
                             v-for="department in departments"
@@ -88,7 +91,7 @@ function save(): void {
                 </div>
                 <div class="grid gap-2">
                     <Label for="contact-email">{{
-                        $t('Contact email shown on the public site')
+                        $t("Contact email shown on the public site")
                     }}</Label>
                     <Input
                         id="contact-email"
@@ -106,7 +109,7 @@ function save(): void {
                 class="grid gap-4 rounded-xl border bg-card p-5"
                 data-tour="settings-events"
             >
-                <h3 class="font-semibold">{{ $t('Events') }}</h3>
+                <h3 class="font-semibold">{{ $t("Events") }}</h3>
                 <label class="flex items-start gap-3 text-sm">
                     <Checkbox
                         :model-value="form.events_auto_promote_waitlist"
@@ -119,7 +122,7 @@ function save(): void {
                     <span>
                         {{
                             $t(
-                                'Move the next waitlisted team up automatically when an approved team withdraws',
+                                "Move the next waitlisted team up automatically when an approved team withdraws",
                             )
                         }}
                     </span>
@@ -130,10 +133,10 @@ function save(): void {
                 class="grid gap-4 rounded-xl border bg-card p-5"
                 data-tour="settings-retention"
             >
-                <h3 class="font-semibold">{{ $t('Data retention') }}</h3>
+                <h3 class="font-semibold">{{ $t("Data retention") }}</h3>
                 <div class="grid gap-2 sm:max-w-48">
                     <Label for="retention-months">{{
-                        $t('Keep records for (months)')
+                        $t("Keep records for (months)")
                     }}</Label>
                     <Input
                         id="retention-months"
@@ -147,12 +150,12 @@ function save(): void {
                 </div>
             </section>
 
-            <div class="flex justify-end">
+            <div class="flex justify-end lg:col-span-2">
                 <Button
                     type="submit"
                     :disabled="form.processing"
                     data-test="save-settings"
-                    >{{ $t('Save settings') }}</Button
+                    >{{ $t("Save settings") }}</Button
                 >
             </div>
         </form>

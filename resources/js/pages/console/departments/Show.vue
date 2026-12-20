@@ -1,34 +1,34 @@
 <script setup lang="ts">
-import FormOption from '@/components/forms/FormOption.vue';
-import FormSelect from '@/components/forms/FormSelect.vue';
-import { department as departmentReport } from '@/routes/console/reports';
-import { Form, Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
-import { trans } from 'laravel-vue-i18n';
-import { computed, reactive, ref, watch } from 'vue';
-import Heading from '@/components/Heading.vue';
-import AddParticipantDialog from '@/components/organisation/AddParticipantDialog.vue';
-import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { formatDate, formatNumber } from '@/lib/i18n';
-import { dashboard } from '@/routes/console';
+import FormOption from "@/components/forms/FormOption.vue";
+import FormSelect from "@/components/forms/FormSelect.vue";
+import { department as departmentReport } from "@/routes/console/reports";
+import { Form, Head, Link, router, setLayoutProps } from "@inertiajs/vue3";
+import { trans } from "laravel-vue-i18n";
+import { computed, reactive, ref, watch } from "vue";
+import Heading from "@/components/Heading.vue";
+import AddParticipantDialog from "@/components/organisation/AddParticipantDialog.vue";
+import InputError from "@/components/InputError.vue";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatDate, formatNumber } from "@/lib/i18n";
+import { dashboard } from "@/routes/console";
 import {
     ceiling as ceilingRoute,
     index,
     update,
-} from '@/routes/console/departments';
+} from "@/routes/console/departments";
 import {
     destroy as revokeInvitation,
     store as storeInvitation,
-} from '@/routes/console/departments/invitations';
+} from "@/routes/console/departments/invitations";
 import {
     admin as setAdmin,
     destroy as removeMember,
-} from '@/routes/console/departments/members';
-import { sync as syncPermissions } from '@/routes/console/departments/permissions';
+} from "@/routes/console/departments/members";
+import { sync as syncPermissions } from "@/routes/console/departments/permissions";
 
 type Member = {
     id: number;
@@ -81,33 +81,33 @@ const props = defineProps<{
 
 setLayoutProps({
     breadcrumbs: [
-        { title: 'Organisation console', href: dashboard() },
-        { title: 'Departments', href: index() },
+        { title: "Organisation console", href: dashboard() },
+        { title: "Departments", href: index() },
         { title: props.department.name },
     ],
 });
 
-type Tab = 'overview' | 'members' | 'permissions' | 'settings';
+type Tab = "overview" | "members" | "permissions" | "settings";
 
 const tabs = computed(() =>
     (
         [
-            ['overview', 'Overview', true],
-            ['members', 'Members', props.canManageMembers],
-            ['permissions', 'Permissions', props.canManageMembers],
-            ['settings', 'Settings', props.canEditDetails],
+            ["overview", "Overview", true],
+            ["members", "Members", props.canManageMembers],
+            ["permissions", "Permissions", props.canManageMembers],
+            ["settings", "Settings", props.canEditDetails],
         ] as [Tab, string, boolean][]
     ).filter(([, , visible]) => visible),
 );
 
-const tab = ref<Tab>('overview');
+const tab = ref<Tab>("overview");
 
 const areaLabel = (area: string) => trans(`area.${area}`);
 const actionLabel = (action: string) => trans(`action.${action}`);
 const permissionLabel = (name: string) => {
-    const [area, ...rest] = name.split('.');
+    const [area, ...rest] = name.split(".");
 
-    return `${areaLabel(area)} · ${actionLabel(rest.join('.'))}`;
+    return `${areaLabel(area)} · ${actionLabel(rest.join("."))}`;
 };
 
 /* Ceiling editor (super admin). */
@@ -156,9 +156,9 @@ watch(
 );
 
 function isDirty(member: Member): boolean {
-    const draft = [...(drafts[member.id] ?? [])].sort().join('|');
+    const draft = [...(drafts[member.id] ?? [])].sort().join("|");
 
-    return draft !== [...member.permissions].sort().join('|');
+    return draft !== [...member.permissions].sort().join("|");
 }
 
 function savePermissions(member: Member) {
@@ -181,7 +181,7 @@ function toggleAdmin(member: Member) {
 function remove(member: Member) {
     if (
         !window.confirm(
-            trans('Remove :name from this department?', { name: member.name }),
+            trans("Remove :name from this department?", { name: member.name }),
         )
     ) {
         return;
@@ -216,9 +216,9 @@ const addingParticipant = ref(false);
     <div class="flex flex-col gap-6 p-4 md:p-6">
         <div class="flex flex-wrap items-center gap-3">
             <Heading :title="department.name" :description="$t('Department')" />
-            <Badge v-if="isAdmin" variant="outline">{{ $t('Admin') }}</Badge>
+            <Badge v-if="isAdmin" variant="outline">{{ $t("Admin") }}</Badge>
             <Badge :variant="department.is_public ? 'secondary' : 'outline'">
-                {{ department.is_public ? $t('Public') : $t('Internal') }}
+                {{ department.is_public ? $t("Public") : $t("Internal") }}
             </Badge>
             <Link
                 v-if="canViewReport"
@@ -226,7 +226,7 @@ const addingParticipant = ref(false);
                 class="ms-auto text-sm font-medium text-primary hover:underline"
                 data-test="department-report"
                 data-tour="department-report"
-                >{{ $t('Report') }}</Link
+                >{{ $t("Report") }}</Link
             >
         </div>
 
@@ -254,7 +254,7 @@ const addingParticipant = ref(false);
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-xl border bg-card p-5">
                     <p class="text-sm text-muted-foreground">
-                        {{ $t('Members') }}
+                        {{ $t("Members") }}
                     </p>
                     <p class="mt-1 text-3xl font-semibold tabular-nums">
                         {{ formatNumber(stats.members) }}
@@ -262,7 +262,7 @@ const addingParticipant = ref(false);
                 </div>
                 <div class="rounded-xl border bg-card p-5">
                     <p class="text-sm text-muted-foreground">
-                        {{ $t('Admins') }}
+                        {{ $t("Admins") }}
                     </p>
                     <p class="mt-1 text-3xl font-semibold tabular-nums">
                         {{ formatNumber(stats.admins) }}
@@ -270,7 +270,7 @@ const addingParticipant = ref(false);
                 </div>
                 <div class="rounded-xl border bg-card p-5">
                     <p class="text-sm text-muted-foreground">
-                        {{ $t('Supervised teams') }}
+                        {{ $t("Supervised teams") }}
                     </p>
                     <p class="mt-1 text-3xl font-semibold tabular-nums">
                         {{ formatNumber(stats.teams) }}
@@ -279,7 +279,7 @@ const addingParticipant = ref(false);
             </div>
 
             <div class="rounded-xl border bg-card p-5">
-                <h3 class="font-semibold">{{ $t('Your access') }}</h3>
+                <h3 class="font-semibold">{{ $t("Your access") }}</h3>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <Badge
                         v-for="name in myPermissions"
@@ -292,13 +292,13 @@ const addingParticipant = ref(false);
                         v-if="!myPermissions.length"
                         class="text-sm text-muted-foreground"
                     >
-                        {{ $t('No areas granted yet.') }}
+                        {{ $t("No areas granted yet.") }}
                     </span>
                 </div>
             </div>
 
             <div class="rounded-xl border bg-card p-5">
-                <h3 class="font-semibold">{{ $t('Recent activity') }}</h3>
+                <h3 class="font-semibold">{{ $t("Recent activity") }}</h3>
                 <ul class="mt-3 divide-y text-sm">
                     <li
                         v-for="entry in activity"
@@ -325,7 +325,7 @@ const addingParticipant = ref(false);
                         v-if="!activity.length"
                         class="py-2 text-muted-foreground"
                     >
-                        {{ $t('Nothing to show yet.') }}
+                        {{ $t("Nothing to show yet.") }}
                     </li>
                 </ul>
             </div>
@@ -338,7 +338,7 @@ const addingParticipant = ref(false);
                     data-test="add-participant"
                     @click="addingParticipant = true"
                 >
-                    {{ $t('Add participant') }}
+                    {{ $t("Add participant") }}
                 </Button>
                 <AddParticipantDialog
                     v-model:open="addingParticipant"
@@ -352,13 +352,13 @@ const addingParticipant = ref(false);
                     <thead class="border-b bg-muted/40 text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3 text-start font-semibold">
-                                {{ $t('Name') }}
+                                {{ $t("Name") }}
                             </th>
                             <th class="px-4 py-3 text-start font-semibold">
-                                {{ $t('Email') }}
+                                {{ $t("Email") }}
                             </th>
                             <th class="px-4 py-3 text-start font-semibold">
-                                {{ $t('Role') }}
+                                {{ $t("Role") }}
                             </th>
                             <th class="px-4 py-3" />
                         </tr>
@@ -377,7 +377,7 @@ const addingParticipant = ref(false);
                                 class="px-4 py-3 text-muted-foreground"
                                 dir="ltr"
                             >
-                                {{ member.email ?? $t('No login') }}
+                                {{ member.email ?? $t("No login") }}
                             </td>
                             <td class="px-4 py-3">
                                 <Badge
@@ -387,8 +387,8 @@ const addingParticipant = ref(false);
                                 >
                                     {{
                                         member.isAdmin
-                                            ? $t('Admin')
-                                            : $t('Member')
+                                            ? $t("Admin")
+                                            : $t("Member")
                                     }}
                                 </Badge>
                             </td>
@@ -402,8 +402,8 @@ const addingParticipant = ref(false);
                                     >
                                         {{
                                             member.isAdmin
-                                                ? $t('Remove admin')
-                                                : $t('Make admin')
+                                                ? $t("Remove admin")
+                                                : $t("Make admin")
                                         }}
                                     </Button>
                                     <Button
@@ -413,7 +413,7 @@ const addingParticipant = ref(false);
                                         class="text-destructive"
                                         @click="remove(member)"
                                     >
-                                        {{ $t('Remove') }}
+                                        {{ $t("Remove") }}
                                     </Button>
                                 </div>
                             </td>
@@ -424,7 +424,7 @@ const addingParticipant = ref(false);
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <div class="rounded-xl border bg-card p-5">
-                    <h3 class="font-semibold">{{ $t('Invite someone') }}</h3>
+                    <h3 class="font-semibold">{{ $t("Invite someone") }}</h3>
                     <Form
                         v-bind="storeInvitation.form(department.slug)"
                         v-slot="{ errors, processing }"
@@ -433,7 +433,7 @@ const addingParticipant = ref(false);
                         :options="{ preserveScroll: true }"
                     >
                         <div class="grid gap-2">
-                            <Label for="invite-email">{{ $t('Email') }}</Label>
+                            <Label for="invite-email">{{ $t("Email") }}</Label>
                             <Input
                                 id="invite-email"
                                 name="email"
@@ -444,7 +444,7 @@ const addingParticipant = ref(false);
                             <InputError :message="errors.email" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="invite-role">{{ $t('Role') }}</Label>
+                            <Label for="invite-role">{{ $t("Role") }}</Label>
                             <FormSelect
                                 id="invite-role"
                                 name="role"
@@ -463,7 +463,7 @@ const addingParticipant = ref(false);
                         </div>
                         <div>
                             <Button type="submit" :disabled="processing">
-                                {{ $t('Send invitation') }}
+                                {{ $t("Send invitation") }}
                             </Button>
                         </div>
                     </Form>
@@ -471,7 +471,7 @@ const addingParticipant = ref(false);
 
                 <div class="rounded-xl border bg-card p-5">
                     <h3 class="font-semibold">
-                        {{ $t('Pending invitations') }}
+                        {{ $t("Pending invitations") }}
                     </h3>
                     <ul class="mt-3 divide-y text-sm">
                         <li
@@ -484,7 +484,7 @@ const addingParticipant = ref(false);
                                 <span class="text-muted-foreground">
                                     · {{ $t(`role.${invitation.role}`) }}
                                     <template v-if="invitation.expiresAt">
-                                        · {{ $t('expires') }}
+                                        · {{ $t("expires") }}
                                         {{ formatDate(invitation.expiresAt) }}
                                     </template>
                                 </span>
@@ -494,14 +494,14 @@ const addingParticipant = ref(false);
                                 size="sm"
                                 @click="revoke(invitation.id)"
                             >
-                                {{ $t('Revoke') }}
+                                {{ $t("Revoke") }}
                             </Button>
                         </li>
                         <li
                             v-if="!invitations?.length"
                             class="py-2 text-muted-foreground"
                         >
-                            {{ $t('No pending invitations.') }}
+                            {{ $t("No pending invitations.") }}
                         </li>
                     </ul>
                 </div>
@@ -515,11 +515,11 @@ const addingParticipant = ref(false);
                 class="rounded-xl border bg-card p-5"
                 data-test="ceiling-editor"
             >
-                <h3 class="font-semibold">{{ $t('Permission ceiling') }}</h3>
+                <h3 class="font-semibold">{{ $t("Permission ceiling") }}</h3>
                 <p class="mt-1 text-sm text-muted-foreground">
                     {{
                         $t(
-                            'The most this department can do. Admins can approve in every area they can edit; members get only what an admin gives them.',
+                            "The most this department can do. Admins can approve in every area they can edit; members get only what an admin gives them.",
                         )
                     }}
                 </p>
@@ -557,19 +557,19 @@ const addingParticipant = ref(false);
                     </fieldset>
                 </div>
                 <Button class="mt-4" @click="saveCeiling">{{
-                    $t('Save ceiling')
+                    $t("Save ceiling")
                 }}</Button>
             </div>
 
             <div class="rounded-xl border bg-card">
                 <div class="p-5 pb-0">
                     <h3 class="font-semibold">
-                        {{ $t('Member permissions') }}
+                        {{ $t("Member permissions") }}
                     </h3>
                     <p class="mt-1 text-sm text-muted-foreground">
                         {{
                             $t(
-                                'Edit includes view. Only permissions inside the ceiling are shown.',
+                                "Edit includes view. Only permissions inside the ceiling are shown.",
                             )
                         }}
                     </p>
@@ -581,7 +581,7 @@ const addingParticipant = ref(false);
                         >
                             <tr>
                                 <th class="px-4 py-3 text-start font-semibold">
-                                    {{ $t('Member') }}
+                                    {{ $t("Member") }}
                                 </th>
                                 <th
                                     v-for="name in delegableColumns"
@@ -637,7 +637,7 @@ const addingParticipant = ref(false);
                                         :disabled="!isDirty(member)"
                                         @click="savePermissions(member)"
                                     >
-                                        {{ $t('Save') }}
+                                        {{ $t("Save") }}
                                     </Button>
                                 </td>
                             </tr>
@@ -648,7 +648,7 @@ const addingParticipant = ref(false);
                                 >
                                     {{
                                         $t(
-                                            'No members to give permissions to yet.',
+                                            "No members to give permissions to yet.",
                                         )
                                     }}
                                 </td>
@@ -662,17 +662,17 @@ const addingParticipant = ref(false);
         <!-- Settings -->
         <section
             v-if="tab === 'settings'"
-            class="max-w-xl rounded-xl border bg-card p-5"
+            class="rounded-xl border bg-card p-5"
         >
             <Form
                 v-bind="update.form(department.slug)"
                 v-slot="{ errors, processing }"
-                class="grid gap-4"
+                class="grid gap-4 md:grid-cols-2"
                 :transform="(data) => ({ ...data, is_public: isPublicDraft })"
                 :options="{ preserveScroll: true }"
             >
                 <div class="grid gap-2">
-                    <Label for="name_en">{{ $t('Name (English)') }}</Label>
+                    <Label for="name_en">{{ $t("Name (English)") }}</Label>
                     <Input
                         id="name_en"
                         name="name_en"
@@ -682,7 +682,7 @@ const addingParticipant = ref(false);
                     <InputError :message="errors.name_en" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="name_ar">{{ $t('Name (Arabic)') }}</Label>
+                    <Label for="name_ar">{{ $t("Name (Arabic)") }}</Label>
                     <Input
                         id="name_ar"
                         name="name_ar"
@@ -691,8 +691,8 @@ const addingParticipant = ref(false);
                     />
                     <InputError :message="errors.name_ar" />
                 </div>
-                <div class="grid gap-2">
-                    <Label for="slug">{{ $t('Web address') }}</Label>
+                <div class="grid gap-2 md:col-span-2">
+                    <Label for="slug">{{ $t("Web address") }}</Label>
                     <Input
                         id="slug"
                         name="slug"
@@ -703,7 +703,7 @@ const addingParticipant = ref(false);
                 </div>
                 <div class="grid gap-2">
                     <Label for="description_en">{{
-                        $t('Description (English)')
+                        $t("Description (English)")
                     }}</Label>
                     <textarea
                         id="description_en"
@@ -716,7 +716,7 @@ const addingParticipant = ref(false);
                 </div>
                 <div class="grid gap-2">
                     <Label for="description_ar">{{
-                        $t('Description (Arabic)')
+                        $t("Description (Arabic)")
                     }}</Label>
                     <textarea
                         id="description_ar"
@@ -728,13 +728,15 @@ const addingParticipant = ref(false);
                     />
                     <InputError :message="errors.description_ar" />
                 </div>
-                <Label class="flex items-center gap-2 font-normal">
+                <Label
+                    class="flex items-center gap-2 font-normal md:col-span-2"
+                >
                     <Checkbox v-model="isPublicDraft" />
-                    {{ $t('Show on the public About page') }}
+                    {{ $t("Show on the public About page") }}
                 </Label>
-                <div>
+                <div class="md:col-span-2">
                     <Button type="submit" :disabled="processing">{{
-                        $t('Save changes')
+                        $t("Save changes")
                     }}</Button>
                 </div>
             </Form>

@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { Download, FileText, ImagePlus, Trash2, Upload } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
-import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { formatNumber } from '@/lib/i18n';
-import { cover as coverRoute } from '@/routes/console/events';
-import { destroy as destroyCoverRoute } from '@/routes/console/events/cover';
+import { router, useForm } from "@inertiajs/vue3";
+import { Download, FileText, ImagePlus, Trash2, Upload } from "@lucide/vue";
+import { trans } from "laravel-vue-i18n";
+import { ref } from "vue";
+import InputError from "@/components/InputError.vue";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatNumber } from "@/lib/i18n";
+import { cover as coverRoute } from "@/routes/console/events";
+import { destroy as destroyCoverRoute } from "@/routes/console/events/cover";
 import {
     destroy as destroyDocumentRoute,
     store as storeDocumentRoute,
-} from '@/routes/console/events/documents';
+} from "@/routes/console/events/documents";
 
 export type EventDocument = {
     id: number;
@@ -48,14 +48,14 @@ function uploadCover(event: Event): void {
             coverForm.reset();
 
             if (coverInput.value) {
-                coverInput.value.value = '';
+                coverInput.value.value = "";
             }
         },
     });
 }
 
 function removeCover(): void {
-    if (window.confirm(trans('Remove the cover photo?'))) {
+    if (window.confirm(trans("Remove the cover photo?"))) {
         router.delete(destroyCoverRoute(props.slug).url, {
             preserveScroll: true,
         });
@@ -65,7 +65,7 @@ function removeCover(): void {
 const documentInput = ref<HTMLInputElement | null>(null);
 const documentForm = useForm<{ document: File | null; title: string }>({
     document: null,
-    title: '',
+    title: "",
 });
 
 function uploadDocument(): void {
@@ -76,14 +76,14 @@ function uploadDocument(): void {
             documentForm.reset();
 
             if (documentInput.value) {
-                documentInput.value.value = '';
+                documentInput.value.value = "";
             }
         },
     });
 }
 
 function removeDocument(document: EventDocument): void {
-    if (window.confirm(trans('Remove “:name”?', { name: document.name }))) {
+    if (window.confirm(trans("Remove “:name”?", { name: document.name }))) {
         router.delete(destroyDocumentRoute([props.slug, document.id]).url, {
             preserveScroll: true,
         });
@@ -98,14 +98,14 @@ function fileSize(bytes: number): string {
 </script>
 
 <template>
-    <div class="grid gap-6">
+    <div class="grid items-start gap-6 lg:grid-cols-2">
         <section class="grid gap-4 rounded-xl border bg-card p-5">
             <div>
-                <h3 class="font-semibold">{{ $t('Cover photo') }}</h3>
+                <h3 class="font-semibold">{{ $t("Cover photo") }}</h3>
                 <p class="text-sm text-muted-foreground">
                     {{
                         $t(
-                            'Shown at the top of the public event page. A wide photo works best (at least 1600 × 640).',
+                            "Shown at the top of the public event page. A wide photo works best (at least 1600 × 640).",
                         )
                     }}
                 </p>
@@ -138,7 +138,7 @@ function fileSize(bytes: number): string {
                     @click="coverInput?.click()"
                 >
                     <Upload class="size-4" />
-                    {{ cover ? $t('Replace photo') : $t('Upload photo') }}
+                    {{ cover ? $t("Replace photo") : $t("Upload photo") }}
                 </Button>
                 <Button
                     v-if="cover"
@@ -146,7 +146,7 @@ function fileSize(bytes: number): string {
                     variant="ghost"
                     class="text-destructive"
                     @click="removeCover"
-                    >{{ $t('Remove') }}</Button
+                    >{{ $t("Remove") }}</Button
                 >
                 <span
                     v-if="coverForm.progress"
@@ -161,11 +161,11 @@ function fileSize(bytes: number): string {
 
         <section class="grid gap-4 rounded-xl border bg-card p-5">
             <div>
-                <h3 class="font-semibold">{{ $t('Files to download') }}</h3>
+                <h3 class="font-semibold">{{ $t("Files to download") }}</h3>
                 <p class="text-sm text-muted-foreground">
                     {{
                         $t(
-                            'Requirements, rules and forms that visitors can download from the event page.',
+                            "Requirements, rules and forms that visitors can download from the event page.",
                         )
                     }}
                 </p>
@@ -175,7 +175,7 @@ function fileSize(bytes: number): string {
                 v-if="documents.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ $t('No files yet.') }}
+                {{ $t("No files yet.") }}
             </p>
             <ul v-else class="divide-y rounded-lg border">
                 <li
@@ -227,7 +227,7 @@ function fileSize(bytes: number): string {
             >
                 <div class="grid gap-2">
                     <Label for="document-title">{{
-                        $t('Title (optional)')
+                        $t("Title (optional)")
                     }}</Label>
                     <Input
                         id="document-title"
@@ -238,7 +238,7 @@ function fileSize(bytes: number): string {
                     <InputError :message="documentForm.errors.title" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="document-file">{{ $t('File') }}</Label>
+                    <Label for="document-file">{{ $t("File") }}</Label>
                     <input
                         id="document-file"
                         ref="documentInput"
@@ -262,13 +262,13 @@ function fileSize(bytes: number): string {
                     "
                 >
                     <Upload class="size-4" />
-                    {{ $t('Upload file') }}
+                    {{ $t("Upload file") }}
                 </Button>
             </form>
             <p v-if="canEdit" class="text-xs text-muted-foreground">
                 {{
                     $t(
-                        'PDF, Word, Excel, PowerPoint, images or ZIP, up to 20 MB.',
+                        "PDF, Word, Excel, PowerPoint, images or ZIP, up to 20 MB.",
                     )
                 }}
             </p>
